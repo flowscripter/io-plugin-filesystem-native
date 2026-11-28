@@ -1,9 +1,10 @@
 # io-plugin-filesystem-native
 
-[![version](https://img.shields.io/github/v/release/flowscripter/io-plugin-filesystem-native?sort=semver)](https://github.com/flowscripter/io-plugin-filesystem-native/releases)
-[![build](https://img.shields.io/github/actions/workflow/status/flowscripter/io-plugin-filesystem-native/release-bun-rust-library.yml)](https://github.com/flowscripter/io-plugin-filesystem-native/actions/workflows/release-bun-rust-library.yml)
-[![docs](https://img.shields.io/badge/docs-API-blue)](https://flowscripter.github.io/io-plugin-filesystem-native/index.html)
-[![license: MIT](https://img.shields.io/github/license/flowscripter/io-plugin-filesystem-native)](https://github.com/flowscripter/io-plugin-filesystem-native/blob/main/LICENSE)
+[![version](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem-native/badges/version.svg)](https://github.com/flowscripter/io-plugin-filesystem-native/releases)
+[![build](https://github.com/flowscripter/io-plugin-filesystem-native/actions/workflows/release-bun-rust-library.yml/badge.svg?branch=main)](https://github.com/flowscripter/io-plugin-filesystem-native/actions/workflows/release-bun-rust-library.yml)
+[![coverage](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem-native/badges/coverage.svg)](https://github.com/flowscripter/io-plugin-filesystem-native/actions/workflows/release-bun-rust-library.yml?query=branch%3Amain)
+[![docs](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem-native/badges/docs.svg)](https://flowscripter.github.io/io-plugin-filesystem-native/index.html)
+[![license](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem-native/badges/license.svg)](https://github.com/flowscripter/io-plugin-filesystem-native/blob/main/LICENSE)
 
 > Native (Rust) local filesystem source/sink plugin for
 > [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework),
