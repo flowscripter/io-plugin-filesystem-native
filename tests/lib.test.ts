@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { suffix } from "bun:ffi";
+import { join } from "node:path";
 import {
   encodePath,
   EOF,
@@ -17,8 +19,16 @@ describe("lib", () => {
     expect(READ_TO_END).toBe(2n ** 64n - 1n);
   });
 
-  test("loads the native library", () => {
-    expect(libPath).toContain("flowscripter_io_plugin_filesystem_native");
+  test("loads the package's own release build", () => {
+    expect(libPath).toBe(
+      join(
+        import.meta.dir,
+        "..",
+        "target",
+        "release",
+        buildLocalLibName("flowscripter_io_plugin_filesystem_native", suffix),
+      ),
+    );
     expect(typeof native.reader_open).toBe("function");
   });
 
@@ -40,3 +50,7 @@ describe("lib", () => {
     expect(lastError()).toContain("/nonexistent/native-test");
   });
 });
+
+function buildLocalLibName(libName: string, libSuffix: string): string {
+  return libSuffix === "dll" ? `${libName}.dll` : `lib${libName}.${libSuffix}`;
+}

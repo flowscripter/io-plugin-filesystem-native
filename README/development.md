@@ -34,6 +34,20 @@ Generate HTML API documentation:
 
 `bunx typedoc index.ts`
 
+## Native Library Loading
+
+`src/lib.ts` finds and opens the native library with
+[@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader),
+which uses the first of:
+
+1. the package's own release build in `target/release`
+2. the installed copy in `~/.flowscripter/lib`
+3. a download from the `ffiLibBaseUri` in `package.json` into
+   `~/.flowscripter/lib`
+
+If none works it throws a `LibraryNotFoundError` listing the candidates it
+tried.
+
 ## Benchmark
 
 `bun run bench/copy_bench.ts`
