@@ -1,47 +1,61 @@
-import { dlopen, FFIType, ptr } from "bun:ffi";
-import { getLibPath } from "./lib-path.ts";
+import path from "node:path";
+import { FFIType, ptr } from "bun:ffi";
+import { getLibPath, loadLibrary, type LoadLibraryOptions } from "@flowscripter/bun-ffi-loader";
+import packageJson from "../package.json";
 
-const libPath = await getLibPath("flowscripter_io_plugin_filesystem_native");
+const LIB_NAME = "flowscripter_io_plugin_filesystem_native";
 
-export const { symbols: native } = dlopen(libPath, {
-  reader_open: {
-    args: [
-      FFIType.ptr,
-      FFIType.u64,
-      FFIType.u64,
-      FFIType.u64,
-      FFIType.u64,
-      FFIType.u64,
-      FFIType.u32,
-    ],
-    returns: FFIType.u32,
+/** The package's own release build is used before the installed or downloaded copy. */
+const loaderOptions: LoadLibraryOptions = {
+  baseUri: packageJson.ffiLibBaseUri,
+  releaseDir: path.join(import.meta.dir, "..", "target", "release"),
+};
+
+const libPath = await getLibPath(LIB_NAME, loaderOptions);
+
+export const { symbols: native } = await loadLibrary(
+  LIB_NAME,
+  {
+    reader_open: {
+      args: [
+        FFIType.ptr,
+        FFIType.u64,
+        FFIType.u64,
+        FFIType.u64,
+        FFIType.u64,
+        FFIType.u64,
+        FFIType.u32,
+      ],
+      returns: FFIType.u32,
+    },
+    reader_try_next: {
+      args: [FFIType.u32, FFIType.ptr, FFIType.ptr, FFIType.ptr],
+      returns: FFIType.i32,
+    },
+    reader_submit_into: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
+    reader_try_complete: { args: [FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
+    reader_close: { args: [FFIType.u32], returns: FFIType.void },
+    buffer_free: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.void },
+    buffer_gc_deallocator: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.void },
+    writer_open: {
+      args: [FFIType.ptr, FFIType.u64, FFIType.u64, FFIType.u64, FFIType.u32],
+      returns: FFIType.u32,
+    },
+    writer_try_acquire: { args: [FFIType.u32, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
+    writer_commit: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
+    writer_release: { args: [FFIType.u32, FFIType.ptr], returns: FFIType.void },
+    writer_write: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
+    writer_committed: { args: [FFIType.u32], returns: FFIType.u64_fast },
+    writer_close: { args: [FFIType.u32], returns: FFIType.i32 },
+    writer_abort: { args: [FFIType.u32], returns: FFIType.void },
+    writer_free: { args: [FFIType.u32], returns: FFIType.void },
+    set_ready_callback: { args: [FFIType.ptr], returns: FFIType.void },
+    wait_any: { args: [], returns: FFIType.u32 },
+    waker_shutdown: { args: [], returns: FFIType.void },
+    last_error: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.u64_fast },
   },
-  reader_try_next: {
-    args: [FFIType.u32, FFIType.ptr, FFIType.ptr, FFIType.ptr],
-    returns: FFIType.i32,
-  },
-  reader_submit_into: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
-  reader_try_complete: { args: [FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
-  reader_close: { args: [FFIType.u32], returns: FFIType.void },
-  buffer_free: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.void },
-  buffer_gc_deallocator: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.void },
-  writer_open: {
-    args: [FFIType.ptr, FFIType.u64, FFIType.u64, FFIType.u64, FFIType.u32],
-    returns: FFIType.u32,
-  },
-  writer_try_acquire: { args: [FFIType.u32, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
-  writer_commit: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
-  writer_release: { args: [FFIType.u32, FFIType.ptr], returns: FFIType.void },
-  writer_write: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
-  writer_committed: { args: [FFIType.u32], returns: FFIType.u64_fast },
-  writer_close: { args: [FFIType.u32], returns: FFIType.i32 },
-  writer_abort: { args: [FFIType.u32], returns: FFIType.void },
-  writer_free: { args: [FFIType.u32], returns: FFIType.void },
-  set_ready_callback: { args: [FFIType.ptr], returns: FFIType.void },
-  wait_any: { args: [], returns: FFIType.u32 },
-  waker_shutdown: { args: [], returns: FFIType.void },
-  last_error: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.u64_fast },
-});
+  loaderOptions,
+);
 
 export { libPath };
 
