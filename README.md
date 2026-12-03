@@ -31,6 +31,11 @@
   io-plugin-filesystem. There is no listing, deleting, `setProperties`,
   container creation, multipart or direct transfer, so container and pattern
   targets are not supported.
+- The native library for the platform is downloaded from the release into
+  `~/.flowscripter/lib` on first use and verified against the sha256 digest
+  published with it before it is installed. Later starts only compare the
+  file's size, mtime and inode with those recorded at verification, and hash
+  it again only when they differ.
 - The reference template for native providers: the ring, waker and handle
   model is generic and independent of the filesystem.
 

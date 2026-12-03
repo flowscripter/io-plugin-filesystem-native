@@ -45,6 +45,15 @@ which uses the first of:
 3. a download from the `ffiLibBaseUri` in `package.json` into
    `~/.flowscripter/lib`
 
+The installed and downloaded copies are verified against the sha256 digest in
+the `<asset>.shasum` the release publishes next to each library. A download is
+checked before it is installed, and the digest is stored beside it. An
+installed copy is hashed once, then trusted while its size, mtime and inode
+match the `<lib>.verified` stamp written after that check; when they differ it
+is hashed again, and a copy that no longer matches is downloaded again once. A
+copy that still fails is never loaded. The local release build is not
+verified.
+
 If none works it throws a `LibraryNotFoundError` listing the candidates it
 tried.
 
