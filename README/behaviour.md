@@ -35,6 +35,8 @@ sequenceDiagram
 
 - The stream copies each item into the writer's queue and then releases it, so
   a writer applies backpressure by waiting when the queue is full.
+- Aborting the stream, or a failed write, releases every item still waiting in
+  the stream's queue as well, so the stream owns each item once it is written.
 - `acquire()` leases one of the writer's own buffers. Committing queues it for
   writing, and releasing without committing returns it to the pool.
 - `resumeToken()` reports the bytes written, plus the start offset. Resuming

@@ -145,6 +145,22 @@ describe("createNativeWritableHandle", () => {
         await writer.abort();
         expect(handle.resumeToken()?.offset).toBeLessThanOrEqual(100);
       });
+
+      test("abort releases items still queued in the stream", async () => {
+        const handle = await createNativeWritableHandle(
+          join(dir, `${waker}-abort-queued.bin`),
+          config,
+          getNativeWaker(waker),
+        );
+        const writer = (handle.stream as WritableStream<Item<PayloadKind.Native>>).getWriter();
+        const releases = Array.from({ length: 5 }, () => 0);
+        const writes = releases.map((_, index) =>
+          writer.write(hostItem(sampleBytes(100), () => (releases[index] += 1))).catch(() => {}),
+        );
+        await writer.abort();
+        await Promise.all(writes);
+        expect(releases).toEqual([1, 1, 1, 1, 1]);
+      });
     });
   }
 

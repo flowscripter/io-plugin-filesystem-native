@@ -4,3 +4,4 @@
 - Checks: `bunx tsc --noEmit`, `bunx oxlint index.ts src/ tests/ bench/`, `bunx oxfmt --check`, `cargo test`, `bun test`.
 - Handle ids are u32. One waker kind (callback or worker) per process: they share one native notification channel.
 - A reader opened for `readInto` must be opened in fill mode, otherwise the thread prefetches a chunk first.
+- The writable stream tracks queued items through its queuing strategy's `size()` (called on each `write`) so `finish(true)` can release items the stream discards on abort or error.
