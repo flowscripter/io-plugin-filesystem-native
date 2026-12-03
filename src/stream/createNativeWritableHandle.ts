@@ -31,7 +31,8 @@ async function committedSize(fullPath: string): Promise<number> {
 /**
  * Opens a writable handle for a file backed by a native writer thread. The
  * stream accepts native `host` payloads, copying each into the writer's queue
- * and then releasing it. The handle is also a `BufferProvider`, handing out
+ * and then releasing it. Items still queued when the stream is aborted or
+ * fails are released too. The handle is also a `BufferProvider`, handing out
  * the writer's own buffers for zero-copy writes, and `ResumableWritable`:
  * with `resume` the file is reopened for append and `startOffset` is its
  * current size.
@@ -63,6 +64,9 @@ export async function createNativeWritableHandle(
 
   let committed = 0;
   let finished = false;
+  // Items accepted by the stream but not yet passed to `write`. The stream
+  // discards them on abort or error without handing them to the sink.
+  const queued = new Set<Item<PayloadKind.Native>>();
   const snapshot = () => {
     if (!finished) {
       committed = Number(native.writer_committed(id));
@@ -80,54 +84,70 @@ export async function createNativeWritableHandle(
     finished = true;
     native.writer_free(id);
     waker.close();
+    for (const item of queued) {
+      item.payload.release();
+    }
+    queued.clear();
   };
 
-  const stream = new WritableStream<Item<PayloadKind.Native>>({
-    async write(item) {
-      try {
-        for (;;) {
-          const result = native.writer_write(
-            id,
-            item.payload.ptr as never,
-            BigInt(item.payload.length),
-          );
-          if (result === OK) {
-            return;
+  const stream = new WritableStream<Item<PayloadKind.Native>>(
+    {
+      async write(item) {
+        queued.delete(item);
+        try {
+          for (;;) {
+            const result = native.writer_write(
+              id,
+              item.payload.ptr as never,
+              BigInt(item.payload.length),
+            );
+            if (result === OK) {
+              return;
+            }
+            if (result === ERROR) {
+              throw new Error(lastError());
+            }
+            await waker.ready(id);
           }
-          if (result === ERROR) {
-            throw new Error(lastError());
-          }
-          await waker.ready(id);
+        } catch (error) {
+          finish(true);
+          throw error;
+        } finally {
+          item.payload.release();
         }
-      } catch (error) {
-        finish(true);
-        throw error;
-      } finally {
-        item.payload.release();
-      }
-    },
-    async close() {
-      try {
-        for (;;) {
-          const result = native.writer_close(id);
-          if (result === OK) {
-            finish(false);
-            return;
+      },
+      async close() {
+        try {
+          for (;;) {
+            const result = native.writer_close(id);
+            if (result === OK) {
+              finish(false);
+              return;
+            }
+            if (result === ERROR) {
+              throw new Error(lastError());
+            }
+            await waker.ready(id);
           }
-          if (result === ERROR) {
-            throw new Error(lastError());
-          }
-          await waker.ready(id);
+        } catch (error) {
+          finish(true);
+          throw error;
         }
-      } catch (error) {
+      },
+      abort() {
         finish(true);
-        throw error;
-      }
+      },
     },
-    abort() {
-      finish(true);
+    {
+      highWaterMark: 1,
+      size(item) {
+        if (item && !finished) {
+          queued.add(item);
+        }
+        return 1;
+      },
     },
-  });
+  );
 
   return {
     kind: PayloadKind.Native,
