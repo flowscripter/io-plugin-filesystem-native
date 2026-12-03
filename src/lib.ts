@@ -5,10 +5,14 @@ import packageJson from "../package.json";
 
 const LIB_NAME = "flowscripter_io_plugin_filesystem_native";
 
-/** The package's own release build is used before the installed or downloaded copy. */
-const loaderOptions: LoadLibraryOptions = {
+/**
+ * The package's own release build is used before the installed or downloaded copy. The installed
+ * and downloaded copies are verified against the release's `.shasum`.
+ */
+export const loaderOptions: LoadLibraryOptions = {
   baseUri: packageJson.ffiLibBaseUri,
   releaseDir: path.join(import.meta.dir, "..", "target", "release"),
+  verifySha256: true,
 };
 
 const libPath = await getLibPath(LIB_NAME, loaderOptions);

@@ -7,6 +7,7 @@ import {
   ERROR,
   lastError,
   libPath,
+  loaderOptions,
   native,
   OK,
   READ_TO_END,
@@ -30,6 +31,10 @@ describe("lib", () => {
       ),
     );
     expect(typeof native.reader_open).toBe("function");
+  });
+
+  test("verifies the installed and downloaded library", () => {
+    expect(loaderOptions.verifySha256).toBe(true);
   });
 
   test("encodePath encodes UTF-8 and reports the byte length", () => {
