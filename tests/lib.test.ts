@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { suffix } from "bun:ffi";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import {
   encodePath,
@@ -20,15 +22,11 @@ describe("lib", () => {
     expect(READ_TO_END).toBe(2n ** 64n - 1n);
   });
 
-  test("loads the package's own release build", () => {
+  test("loads the package's own release build when present, else the installed copy", () => {
+    const libName = buildLocalLibName("flowscripter_io_plugin_filesystem_native", suffix);
+    const releasePath = join(import.meta.dir, "..", "target", "release", libName);
     expect(libPath).toBe(
-      join(
-        import.meta.dir,
-        "..",
-        "target",
-        "release",
-        buildLocalLibName("flowscripter_io_plugin_filesystem_native", suffix),
-      ),
+      existsSync(releasePath) ? releasePath : join(homedir(), ".flowscripter", "lib", libName),
     );
     expect(typeof native.reader_open).toBe("function");
   });

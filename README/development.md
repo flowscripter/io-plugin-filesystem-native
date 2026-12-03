@@ -12,7 +12,8 @@ Test the native library:
 
 `cargo test`
 
-Test the plugin, which loads the release build of the native library:
+Test the plugin, which loads the release build of the native library (or, without a release build,
+the installed or downloaded copy):
 
 `bun test`
 
