@@ -6,15 +6,15 @@
       "name": "@flowscripter/io-plugin-filesystem-native",
       "dependencies": {
         "@flowscripter/bun-ffi-loader": "^1.2.0",
-        "@flowscripter/pluggable-io-framework-api": "^3.1.11",
+        "@flowscripter/pluggable-io-framework-api": "^3.1.17",
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@flowscripter/dynamic-plugin-framework": "^2.3.7",
+        "@flowscripter/dynamic-plugin-framework": "^2.3.12",
         "@flowscripter/io-plugin-filesystem": "2.0.12",
-        "@flowscripter/pluggable-io-framework": "^2.1.15",
+        "@flowscripter/pluggable-io-framework": "^2.1.22",
         "@types/bun": "^1.4.5",
-        "@types/node": "^26.6.6",
+        "@types/node": "^26.6.11",
         "oxfmt": "0.79.0",
         "oxlint": "1.94.0",
       },
@@ -27,13 +27,13 @@
   "packages": {
     "@flowscripter/bun-ffi-loader": ["@flowscripter/bun-ffi-loader@1.2.0", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-NQVtQVSAQlADiRGO3qqTupO4W13mpioLi7Gl9sEEef6pFhie4Q3A+kRnGUk9NsSbDXg0JSleN4axQr/lFr1heg=="],
 
-    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.7", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-UC+frxaUGP/wsbxOjQVOLmw2snZyezlt0sP2PfVBtB3HEl+ON+hnxVMpgnB1bkiqxACqLVp0NpfZB6dC9YsemA=="],
+    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.12", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-roWRp3jjl+/ZjtB40Y468I/yDu1iV72mU1OUFLh9Aa4UqwKANsLmAbvrw+sXsq8cF3PiirhQ1tOa8rt9eG61pg=="],
 
     "@flowscripter/io-plugin-filesystem": ["@flowscripter/io-plugin-filesystem@2.0.12", "", { "dependencies": { "@flowscripter/pluggable-io-framework-api": "^3.1.11", "zod": "^4.6.7" }, "peerDependencies": { "@flowscripter/dynamic-plugin-framework": "*", "typescript": "^7.0.2" } }, "sha512-7jDpD0DzyT94QXZUAkg79tHC5T2VKVrF/19K3kiitPbDAOWgouUpAi3rtGAOk7nJ7AMQRd0IiSH7InbLLOZ0+Q=="],
 
-    "@flowscripter/pluggable-io-framework": ["@flowscripter/pluggable-io-framework@2.1.15", "", { "dependencies": { "@flowscripter/dynamic-plugin-framework": "^2.3.6", "@flowscripter/pluggable-io-framework-api": "^3.1.11" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-Wex63YZlggcQfZJx/YcvX0bYIFChtGxZz3g+E9DTNReFP7z2SBrniMb0wVrXCx+wSRnW8xF/fa5O1/OUQ4lPig=="],
+    "@flowscripter/pluggable-io-framework": ["@flowscripter/pluggable-io-framework@2.1.22", "", { "dependencies": { "@flowscripter/dynamic-plugin-framework": "^2.3.11", "@flowscripter/pluggable-io-framework-api": "^3.1.16" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-TqII2nUZpgPMd2cyQUmY4+ZCJ5I0jvsB7HVI7f8hTIstGyO5O+HnrTjebWLbIbQGqWbF4Nn3+smzK6B76lDPWQ=="],
 
-    "@flowscripter/pluggable-io-framework-api": ["@flowscripter/pluggable-io-framework-api@3.1.11", "", { "dependencies": { "zod": "^4.6.7", "zod-to-json-schema": "^3.25.2" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-Z1rddl9akrlCurxGTZLPcRKH52eVqoNwH0GSjlyMYsZ9WuVMTXBE+M1jzgvFWqOEIUcyycYUyYIJLBWe73cHww=="],
+    "@flowscripter/pluggable-io-framework-api": ["@flowscripter/pluggable-io-framework-api@3.1.17", "", { "dependencies": { "zod": "^4.6.7", "zod-to-json-schema": "^3.25.2" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-HGe6WSZdgWWcYLr07U4Wp0MtxtxD2DT/PVEPvx5bB5pv2/dWwvalNU8KugRTaaIZS47T/h4e2iakp7DXHb7Z/A=="],
 
     "@oxfmt/binding-android-arm-eabi": ["@oxfmt/binding-android-arm-eabi@0.79.0", "", { "os": "android", "cpu": "arm" }, "sha512-xOCQ/rvokUXs8SxOQY5Wy2ukPaZJZ0PmdJovN0ryB1c8DVEtbcvliLdYtINUYh8QOTpmBOctIisSJk9tvh+J6w=="],
 
@@ -113,7 +113,7 @@
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
-    "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
+    "@types/node": ["@types/node@26.6.11", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ=="],
 
     "@typescript/typescript-aix-ppc64": ["@typescript/typescript-aix-ppc64@7.0.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ=="],
 
