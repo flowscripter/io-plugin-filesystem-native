@@ -73,6 +73,7 @@ export const ERROR = -1;
 export const READ_TO_END = 0xffffffffffffffffn;
 
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 /** A UTF-8 encoded path, kept alive alongside its length. */
 export function encodePath(path: string): { bytes: Uint8Array; ptr: number; length: number } {
@@ -88,5 +89,5 @@ export function lastError(): string {
   }
   const buffer = new Uint8Array(length);
   native.last_error(ptr(buffer), BigInt(length));
-  return new TextDecoder().decode(buffer);
+  return decoder.decode(buffer);
 }
