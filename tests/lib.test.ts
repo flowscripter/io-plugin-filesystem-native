@@ -31,6 +31,10 @@ describe("lib", () => {
     expect(typeof native.reader_open).toBe("function");
   });
 
+  test("passes the package's own folder as moduleDir", () => {
+    expect(loaderOptions.moduleDir).toBe(join(import.meta.dir, "..", "src"));
+  });
+
   test("verifies the installed and downloaded library", () => {
     expect(loaderOptions.verifySha256).toBe(true);
   });

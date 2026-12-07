@@ -31,9 +31,13 @@
   io-plugin-filesystem. There is no listing, deleting, `setProperties`,
   container creation, multipart or direct transfer, so container and pattern
   targets are not supported.
-- The native library for the platform is downloaded from the release into
-  `~/.flowscripter/lib` on first use and verified against the sha256 digest
-  published with it before it is installed. Later starts only compare the
+- The native library for the platform is downloaded from the release on
+  first use and verified against the sha256 digest published with it before
+  it is installed. When the plugin is installed under
+  `<root>/plugins/node_modules/` (as `flowscripter-io-cli plugin:add` does,
+  into `~/.flowscripter-io-cli/plugins/node_modules`), the library goes to
+  `<root>/lib` (`~/.flowscripter-io-cli/lib`); otherwise it goes to
+  `~/.flowscripter/lib`. Later starts only compare the
   file's size, mtime and inode with those recorded at verification, and hash
   it again only when they differ.
 - The reference template for native providers: the ring, waker and handle
