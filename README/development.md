@@ -42,9 +42,15 @@ Generate HTML API documentation:
 which uses the first of:
 
 1. the package's own release build in `target/release`
-2. the installed copy in `~/.flowscripter/lib`
-3. a download from the `ffiLibBaseUri` in `package.json` into
-   `~/.flowscripter/lib`
+2. the installed copy in the install folder
+3. a download from the `ffiLibBaseUri` in `package.json` into the install
+   folder
+
+`loaderOptions` passes `moduleDir: import.meta.dir`, so the install folder
+follows where the package is installed: `<root>/lib` when it is under
+`<root>/plugins/node_modules/` (for example `~/.flowscripter-io-cli/lib` or
+`~/.examplecli/lib`), and `~/.flowscripter/lib` anywhere else, including a
+checkout or a project's own `node_modules`.
 
 The installed and downloaded copies are verified against the sha256 digest in
 the `<asset>.shasum` the release publishes next to each library. A download is

@@ -7,11 +7,14 @@ const LIB_NAME = "flowscripter_io_plugin_filesystem_native";
 
 /**
  * The package's own release build is used before the installed or downloaded copy. The installed
- * and downloaded copies are verified against the release's `.shasum`.
+ * and downloaded copies are verified against the release's `.shasum`. `moduleDir` lets the loader
+ * install the library into `<root>/lib` when this package is installed under
+ * `<root>/plugins/node_modules/`, and into `~/.flowscripter/lib` otherwise.
  */
 export const loaderOptions: LoadLibraryOptions = {
   baseUri: packageJson.ffiLibBaseUri,
   releaseDir: path.join(import.meta.dir, "..", "target", "release"),
+  moduleDir: import.meta.dir,
   verifySha256: true,
 };
 
