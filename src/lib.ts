@@ -9,13 +9,16 @@ const LIB_NAME = "flowscripter_io_plugin_filesystem_native";
  * The package's own release build is used before the installed or downloaded copy. The installed
  * and downloaded copies are verified against the release's `.shasum`. `moduleDir` lets the loader
  * install the library into `<root>/lib` when this package is installed under
- * `<root>/plugins/node_modules/`, and into `~/.flowscripter/lib` otherwise.
+ * `<root>/plugins/node_modules/`, and into `~/.flowscripter/lib` otherwise, in a
+ * `<LIB_NAME>/<version>/` folder for this package version. An installed copy's `version()` must
+ * return the package version.
  */
 export const loaderOptions: LoadLibraryOptions = {
   baseUri: packageJson.ffiLibBaseUri,
   releaseDir: path.join(import.meta.dir, "..", "target", "release"),
   moduleDir: import.meta.dir,
   verifySha256: true,
+  version: packageJson.version,
 };
 
 const libPath = await getLibPath(LIB_NAME, loaderOptions);
@@ -60,6 +63,7 @@ export const { symbols: native } = await loadLibrary(
     wait_any: { args: [], returns: FFIType.u32 },
     waker_shutdown: { args: [], returns: FFIType.void },
     last_error: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.u64_fast },
+    version: { args: [], returns: FFIType.cstring },
   },
   loaderOptions,
 );

@@ -3,6 +3,7 @@ import { suffix } from "bun:ffi";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import packageJson from "../package.json";
 import {
   encodePath,
   EOF,
@@ -22,11 +23,14 @@ describe("lib", () => {
     expect(READ_TO_END).toBe(2n ** 64n - 1n);
   });
 
-  test("loads the package's own release build when present, else the installed copy", () => {
-    const libName = buildLocalLibName("flowscripter_io_plugin_filesystem_native", suffix);
+  test("loads the package's own release build when present, else this version's installed copy", () => {
+    const name = "flowscripter_io_plugin_filesystem_native";
+    const libName = buildLocalLibName(name, suffix);
     const releasePath = join(import.meta.dir, "..", "target", "release", libName);
     expect(libPath).toBe(
-      existsSync(releasePath) ? releasePath : join(homedir(), ".flowscripter", "lib", libName),
+      existsSync(releasePath)
+        ? releasePath
+        : join(homedir(), ".flowscripter", "lib", name, packageJson.version, libName),
     );
     expect(typeof native.reader_open).toBe("function");
   });
@@ -37,6 +41,14 @@ describe("lib", () => {
 
   test("verifies the installed and downloaded library", () => {
     expect(loaderOptions.verifySha256).toBe(true);
+  });
+
+  test("expects the package version", () => {
+    expect(loaderOptions.version).toBe(packageJson.version);
+  });
+
+  test("the library's version() returns the package version", () => {
+    expect(String(native.version())).toBe(packageJson.version);
   });
 
   test("encodePath encodes UTF-8 and reports the byte length", () => {

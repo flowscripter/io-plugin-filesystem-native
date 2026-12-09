@@ -52,6 +52,16 @@ follows where the package is installed: `<root>/lib` when it is under
 `~/.examplecli/lib`), and `~/.flowscripter/lib` anywhere else, including a
 checkout or a project's own `node_modules`.
 
+`loaderOptions` also passes `version: packageJson.version`, so the library is
+installed to `<install folder>/flowscripter_io_plugin_filesystem_native/<version>/`.
+After a download the loader removes the library's other version folders and
+any unversioned copy, as a best effort. The Rust library exports `version()`
+(no arguments, a pointer to the static NUL-terminated `CARGO_PKG_VERSION`),
+and the loader checks it against the package version on an installed copy and
+throws an error naming both on a mismatch. The release build is not checked.
+The release workflow bumps `Cargo.toml` and `package.json` together, so keep
+the two versions equal.
+
 The installed and downloaded copies are verified against the sha256 digest in
 the `<asset>.shasum` the release publishes next to each library. A download is
 checked before it is installed, and the digest is stored beside it. An
