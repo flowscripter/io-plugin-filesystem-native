@@ -37,9 +37,15 @@
   `<root>/plugins/node_modules/` (as `flowscripter-io-cli plugin:add` does,
   into `~/.flowscripter-io-cli/plugins/node_modules`), the library goes to
   `<root>/lib` (`~/.flowscripter-io-cli/lib`); otherwise it goes to
-  `~/.flowscripter/lib`. Later starts only compare the
+  `~/.flowscripter/lib`, in a
+  `flowscripter_io_plugin_filesystem_native/<version>/` folder for the plugin
+  version. Later starts only compare the
   file's size, mtime and inode with those recorded at verification, and hash
   it again only when they differ.
+- Upgrading the plugin downloads the new release's library even when an older
+  one is installed. Once it is installed, the older version folders and any
+  unversioned copy are removed (best effort), and the library's `version()`
+  must match the plugin version or loading fails with an error naming both.
 - The reference template for native providers: the ring, waker and handle
   model is generic and independent of the filesystem.
 

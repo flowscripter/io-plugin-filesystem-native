@@ -10,7 +10,18 @@ pub mod fs;
 pub mod ring;
 pub mod waker;
 
+use std::ffi::c_char;
+
 use fs::OK;
+
+/// Returns this library's crate version as a static NUL-terminated string.
+///
+/// `@flowscripter/bun-ffi-loader` calls it to check that an installed copy matches the
+/// package version the TypeScript bindings expect.
+#[no_mangle]
+pub extern "C" fn version() -> *const c_char {
+    concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
+}
 
 unsafe fn path_from<'a>(ptr: *const u8, len: usize) -> Option<&'a str> {
     if ptr.is_null() {
@@ -222,4 +233,16 @@ pub unsafe extern "C" fn last_error(out: *mut u8, capacity: usize) -> usize {
         std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, n);
     }
     bytes.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ffi::CStr;
+
+    #[test]
+    fn version_returns_crate_version() {
+        let version = unsafe { CStr::from_ptr(version()) };
+        assert_eq!(env!("CARGO_PKG_VERSION"), version.to_str().unwrap());
+    }
 }
