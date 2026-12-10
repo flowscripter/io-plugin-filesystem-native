@@ -55,7 +55,8 @@ Install the plugin from npm where a
 [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
 host discovers plugins. `@flowscripter/pluggable-io-framework-api` is a peer
 dependency: the host supplies it with `registerSharedModules`, and the plugin
-declares the range it supports in `sharedModules`, so errors such as
+declares that peer range in `sharedModules` (read at build time from
+`package.json`), so errors such as
 `PermanentIOError` pass `instanceof` checks across the plugin boundary. With both filesystem plugins installed, the payload
 kind selects the implementation (`registry` is a discovered
 `ProviderRegistry`):

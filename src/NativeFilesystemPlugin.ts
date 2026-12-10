@@ -5,6 +5,9 @@ import {
 import type { ExtensionDescriptor, Plugin } from "@flowscripter/dynamic-plugin-framework/plugin";
 import { nativeFilesystemIOProviderFactory } from "./NativeFilesystemIOProviderFactory.ts";
 import { nativePayloadConverters } from "./nativePayloadConverter.ts";
+import packageJson from "../package.json";
+
+const API_PACKAGE = "@flowscripter/pluggable-io-framework-api";
 
 const factoryDescriptor: ExtensionDescriptor = {
   extensionPoint: PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
@@ -18,11 +21,12 @@ const converterDescriptors: ExtensionDescriptor[] = nativePayloadConverters.map(
 
 /**
  * Registers the native `file` provider factory and its two payload converters. The API package is
- * supplied by the host, so the plugin declares the version range it supports.
+ * supplied by the host, so the plugin declares the version range it supports, read from its
+ * `package.json` peer dependency.
  */
 const nativeFilesystemPlugin: Plugin = {
   extensionDescriptors: [factoryDescriptor, ...converterDescriptors],
-  sharedModules: { "@flowscripter/pluggable-io-framework-api": "^3.1.18" },
+  sharedModules: { [API_PACKAGE]: packageJson.peerDependencies[API_PACKAGE] },
 };
 
 export default nativeFilesystemPlugin;
