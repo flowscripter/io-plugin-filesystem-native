@@ -6,8 +6,10 @@ import {
   DefaultPluginManager,
   LocalFolderPluginRepository,
   NpmPluginRepository,
+  registerSharedModules,
 } from "@flowscripter/dynamic-plugin-framework";
 import { copy, ProviderRegistry } from "@flowscripter/pluggable-io-framework";
+import * as api from "@flowscripter/pluggable-io-framework-api";
 import {
   PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT,
   PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
@@ -22,6 +24,12 @@ import { sampleBytes } from "./fixtures/files.ts";
 
 const packageRoot = resolve(import.meta.dir, "..");
 const PACKAGE_JSON_NAMESPACE = "pluggable-io-framework";
+const API_PACKAGE = "@flowscripter/pluggable-io-framework-api";
+
+const apiPackageJson = (await Bun.file(
+  join(packageRoot, "node_modules", API_PACKAGE, "package.json"),
+).json()) as { version: string };
+registerSharedModules({ [API_PACKAGE]: { version: apiPackageJson.version, exports: api } });
 
 describe("nativeFilesystemPlugin", () => {
   test("registers the factory and both converters on their extension points", async () => {
@@ -35,10 +43,16 @@ describe("nativeFilesystemPlugin", () => {
     expect(await descriptors[1]?.factory.create()).toBe(nativePayloadConverters[0]);
     expect(await descriptors[2]?.factory.create()).toBe(nativePayloadConverters[1]);
   });
+
+  test("declares the API package as a shared module with the peer dependency range", () => {
+    expect(nativeFilesystemPlugin.sharedModules).toEqual({
+      [API_PACKAGE]: packageJson.peerDependencies[API_PACKAGE],
+    });
+  });
 });
 
 describe("dynamic loading and registry negotiation", () => {
-  const nativeBundle = join(packageRoot, "dist", "bundle.js");
+  const nativeBundle = join(packageRoot, "dist", "index.js");
   const jsFilesystemBundle = join(
     packageRoot,
     "node_modules",
@@ -90,25 +104,9 @@ describe("dynamic loading and registry negotiation", () => {
   }
 
   beforeAll(async () => {
-    const build = Bun.spawnSync(
-      [
-        "bun",
-        "build",
-        "index.ts",
-        "--outdir",
-        "./dist",
-        "--entry-naming",
-        "bundle.js",
-        "--target",
-        "bun",
-        "--minify",
-        "--external",
-        "@flowscripter/dynamic-plugin-framework",
-      ],
-      { cwd: packageRoot },
-    );
+    const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
     if (build.exitCode !== 0) {
-      throw new Error(`Plugin bundle build failed: ${build.stderr.toString()}`);
+      throw new Error(`Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`);
     }
     dataDir = await mkdtemp(join(tmpdir(), "native-fs-plugin-data-"));
     pluginFolder = await mkdtemp(join(tmpdir(), "native-fs-plugin-repo-"));
@@ -120,7 +118,15 @@ describe("dynamic loading and registry negotiation", () => {
     await rm(pluginFolder, { recursive: true, force: true });
   });
 
-  test("the loaded bundle registers the native factory and converters", async () => {
+  test("the built plugin keeps the API package as a bare import", async () => {
+    const built = await readFile(
+      join(packageRoot, "dist", "src", "NativeFilesystemPlugin.js"),
+      "utf8",
+    );
+    expect(built).toContain(`from "${API_PACKAGE}"`);
+  });
+
+  test("the loaded plugin registers the native factory and converters", async () => {
     const registry = await createRegistry(["native"]);
     expect(registry.getKinds("file")).toEqual([PayloadKind.Native]);
     expect(registry.getConverters().length).toBe(2);
@@ -209,6 +215,28 @@ describe("NpmPluginRepository discovery", () => {
     await registry.discover();
     expect(registry.getKinds("file")).toEqual([PayloadKind.Native]);
     expect(registry.getConverters().length).toBe(2);
+  });
+});
+
+describe("npm package contents", () => {
+  test("ships the compiled entry point and declarations and no bundle", () => {
+    const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
+    expect(build.exitCode).toBe(0);
+    const pack = Bun.spawnSync(["npm", "pack", "--dry-run", "--json"], { cwd: packageRoot });
+    expect(pack.exitCode).toBe(0);
+    const [result] = JSON.parse(pack.stdout.toString()) as [{ files: { path: string }[] }];
+    const paths = result.files.map((entry) => entry.path);
+    expect(paths).toContain("dist/index.js");
+    expect(paths).toContain("dist/index.d.ts");
+    expect(paths).toContain("dist/src/NativeFilesystemPlugin.d.ts");
+    expect(paths).toContain("index.ts");
+    expect(paths).not.toContain("dist/bundle.js");
+  });
+
+  test("declares the API package as a peer dependency", () => {
+    const manifest = packageJson as unknown as Record<string, Record<string, string> | undefined>;
+    expect(manifest["peerDependencies"]?.[API_PACKAGE]).toBeDefined();
+    expect(manifest["dependencies"]?.[API_PACKAGE]).toBeUndefined();
   });
 });
 

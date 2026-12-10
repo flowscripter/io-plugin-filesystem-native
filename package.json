@@ -20,15 +20,21 @@
     "url": "git+https://github.com/flowscripter/io-plugin-filesystem-native.git"
   },
   "files": [
-    "dist/",
+    "dist",
+    "src",
+    "index.ts",
     "README.md",
     "LICENSE"
   ],
   "type": "module",
-  "module": "dist/bundle.js",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "default": "./dist/bundle.js"
+      "bun": "./index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
   "publishConfig": {
@@ -36,19 +42,19 @@
   },
   "scripts": {
     "build:native": "cargo build --release",
-    "build": "bun build index.ts --outdir ./dist --entry-naming bundle.js --target bun --minify --external \"@flowscripter/dynamic-plugin-framework\"",
+    "build": "tsc -p tsconfig.build.json",
     "test": "bun test",
     "bench": "bun run bench/copy_bench.ts"
   },
   "dependencies": {
     "@flowscripter/bun-ffi-loader": "^1.4.0",
-    "@flowscripter/pluggable-io-framework-api": "^3.1.18",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@flowscripter/dynamic-plugin-framework": "^2.3.12",
     "@flowscripter/io-plugin-filesystem": "2.0.20",
     "@flowscripter/pluggable-io-framework": "^2.1.23",
+    "@flowscripter/pluggable-io-framework-api": "^3.1.18",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "oxfmt": "0.82.0",
@@ -56,6 +62,7 @@
   },
   "peerDependencies": {
     "@flowscripter/dynamic-plugin-framework": "*",
+    "@flowscripter/pluggable-io-framework-api": "^3.1.18",
     "typescript": "^7.0.2"
   },
   "ffiLibBaseUri": "https://github.com/flowscripter/io-plugin-filesystem-native/releases/download/v1.2.1",

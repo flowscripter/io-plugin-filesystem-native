@@ -17,9 +17,10 @@ the installed or downloaded copy):
 
 `bun test`
 
-Bundle for usage as a
+Build for usage as an npm based
 [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
-plugin:
+plugin. `tsc -p tsconfig.build.json` writes `dist/index.js` and the `.d.ts`
+declarations (Bun itself loads `index.ts` through the `bun` export condition):
 
 `bun run build`
 
