@@ -16,9 +16,13 @@ const converterDescriptors: ExtensionDescriptor[] = nativePayloadConverters.map(
   factory: { create: () => Promise.resolve(converter) },
 }));
 
-/** Registers the native `file` provider factory and its two payload converters. */
+/**
+ * Registers the native `file` provider factory and its two payload converters. The API package is
+ * supplied by the host, so the plugin declares the version range it supports.
+ */
 const nativeFilesystemPlugin: Plugin = {
   extensionDescriptors: [factoryDescriptor, ...converterDescriptors],
+  sharedModules: { "@flowscripter/pluggable-io-framework-api": "^3.1.18" },
 };
 
 export default nativeFilesystemPlugin;
