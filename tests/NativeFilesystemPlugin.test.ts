@@ -126,6 +126,15 @@ describe("dynamic loading and registry negotiation", () => {
     expect(built).toContain(`from "${API_PACKAGE}"`);
   });
 
+  test("the built plugin declares the API range from the peer dependency", async () => {
+    const builtPlugin = (
+      await import(join(packageRoot, "dist", "src", "NativeFilesystemPlugin.js"))
+    ).default;
+    expect(builtPlugin.sharedModules).toEqual({
+      [API_PACKAGE]: packageJson.peerDependencies[API_PACKAGE],
+    });
+  });
+
   test("the loaded plugin registers the native factory and converters", async () => {
     const registry = await createRegistry(["native"]);
     expect(registry.getKinds("file")).toEqual([PayloadKind.Native]);
