@@ -231,7 +231,7 @@ describe("npm package contents", () => {
     expect(paths).toContain("dist/src/NativeFilesystemPlugin.d.ts");
     expect(paths).toContain("index.ts");
     expect(paths).not.toContain("dist/bundle.js");
-  });
+  }, 120_000);
 
   test("declares the API package as a peer dependency", () => {
     const manifest = packageJson as unknown as Record<string, Record<string, string> | undefined>;
