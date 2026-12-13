@@ -42,6 +42,14 @@ sequenceDiagram
 - `resumeToken()` reports the bytes written, plus the start offset. Resuming
   reopens the file for append from its current size, reported as `startOffset`.
 
+## Deleting
+
+- `delete(path)` removes the file synchronously through the native library;
+  it needs no I/O thread or waker.
+- A missing file, or any other failure, throws an `Error` whose message is
+  `<path>: <OS error>`, the same message a read of that path fails with.
+- Directories are not removed: deleting one fails with the OS error.
+
 ## Payload Converters
 
 - `native[host]` to `js` views a buffer from this plugin in place, and

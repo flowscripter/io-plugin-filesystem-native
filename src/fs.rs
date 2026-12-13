@@ -382,6 +382,18 @@ fn writer_loop(writer: Arc<Writer>, mut file: File) {
     }
 }
 
+/// Removes the file at `path`. Returns `OK`, or `ERROR` with the error
+/// recorded in the same `<path>: <io error>` form as a failed open.
+pub fn delete_file(path: &str) -> i32 {
+    match std::fs::remove_file(path) {
+        Ok(()) => OK,
+        Err(error) => {
+            set_error(format!("{path}: {error}"));
+            ERROR
+        }
+    }
+}
+
 /// Opens `path` for writing (appending when `append` is set) on a dedicated
 /// thread. `depth` bounds both the queued writes and the lease buffers of
 /// `chunk_size` bytes. Returns the handle id, or `0` with the error recorded.
@@ -648,12 +660,26 @@ mod tests {
 
     #[test]
     fn open_errors_are_reported() {
+        let _guard = lock(&TEST_LOCK);
         assert_eq!(
             reader_open("/nonexistent/fsnative", 0, u64::MAX, 16, 2, false),
             0
         );
         assert!(last_error().contains("/nonexistent/fsnative"));
         assert_eq!(writer_open("/nonexistent/dir/file", 2, 16, false), 0);
+    }
+
+    #[test]
+    fn delete_removes_the_file() {
+        let _guard = lock(&TEST_LOCK);
+        let path = temp_path("delete");
+        std::fs::write(&path, b"data").unwrap();
+        assert_eq!(delete_file(&path), OK);
+        assert!(!std::path::Path::new(&path).exists());
+        assert_eq!(reader_open(&path, 0, u64::MAX, 16, 2, false), 0);
+        let read_error = last_error();
+        assert_eq!(delete_file(&path), ERROR);
+        assert_eq!(last_error(), read_error);
     }
 
     #[test]

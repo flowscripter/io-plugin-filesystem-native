@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { copy } from "@flowscripter/pluggable-io-framework";
@@ -12,6 +13,17 @@ import { createTempDir, sampleBytes } from "./fixtures/files.ts";
 const context = {
   resolver: { createProviderForLocation: () => Promise.reject(new Error("unused")) },
 };
+
+async function readFirstItem(provider: NativeFilesystemIOProvider, path: string): Promise<void> {
+  const handle = await provider.getReadableStream(path);
+  const reader = (handle.stream as ReadableStream<Item<PayloadKind.Native>>).getReader();
+  try {
+    const { value } = await reader.read();
+    value?.payload.release();
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 describe("NativeFilesystemIOProvider", () => {
   let dir: string;
@@ -36,12 +48,32 @@ describe("NativeFilesystemIOProvider", () => {
     await provider[Symbol.asyncDispose]();
   });
 
-  test("does not implement listing, deleting, setting properties or multipart", () => {
+  test("delete removes a file and a following read fails as not found", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "to-delete.bin");
+    await writeFile(path, sampleBytes(1024));
+    await provider.delete(path);
+    expect(existsSync(path)).toBe(false);
+    const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
+    expect(readError).toBeInstanceOf(Error);
+    expect((readError as Error).message).toContain(path);
+  });
+
+  test("delete of a missing file fails with the same error as a read", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "missing.bin");
+    const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
+    const deleteError = await provider.delete(path).catch((error: unknown) => error);
+    expect(deleteError).toBeInstanceOf(Error);
+    expect((deleteError as Error).message).toBe((readError as Error).message);
+    expect((deleteError as Error).message).toContain(path);
+  });
+
+  test("does not implement listing, setting properties or multipart", () => {
     const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
     const optional = provider as unknown as Record<string, unknown>;
     for (const name of [
       "list",
-      "delete",
       "setProperties",
       "createContainer",
       "getMultipartWriter",
