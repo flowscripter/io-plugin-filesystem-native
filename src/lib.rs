@@ -167,6 +167,21 @@ pub unsafe extern "C" fn writer_try_acquire(
     }
 }
 
+/// Removes a file. Returns `OK` (1), or `ERROR` (-1) with `last_error` set.
+///
+/// # Safety
+/// `path_ptr` must be valid for reads of `path_len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn file_delete(path_ptr: *const u8, path_len: usize) -> i32 {
+    match path_from(path_ptr, path_len) {
+        Some(path) => fs::delete_file(path),
+        None => {
+            fs::set_error("path is not valid UTF-8");
+            fs::ERROR
+        }
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn writer_commit(handle: u32, ptr: *mut u8, len: usize) -> i32 {
     fs::writer_commit(handle, ptr as usize, len)

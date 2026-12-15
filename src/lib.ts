@@ -59,6 +59,7 @@ export const { symbols: native } = await loadLibrary(
     writer_close: { args: [FFIType.u32], returns: FFIType.i32 },
     writer_abort: { args: [FFIType.u32], returns: FFIType.void },
     writer_free: { args: [FFIType.u32], returns: FFIType.void },
+    file_delete: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
     set_ready_callback: { args: [FFIType.ptr], returns: FFIType.void },
     wait_any: { args: [], returns: FFIType.u32 },
     waker_shutdown: { args: [], returns: FFIType.void },
