@@ -59,7 +59,7 @@ describe("dynamic loading and registry negotiation", () => {
     "@flowscripter",
     "io-plugin-filesystem",
     "dist",
-    "bundle.js",
+    "index.js",
   );
   const memoryPlugin = join(packageRoot, "tests", "fixtures", "jsOnlyPlugin.ts");
   const data = sampleBytes(500_000);
