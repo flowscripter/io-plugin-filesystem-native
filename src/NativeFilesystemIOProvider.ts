@@ -1,4 +1,5 @@
-import { join, resolve } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import {
   type EntryProperties,
   type IOProvider,
@@ -58,5 +59,22 @@ export class NativeFilesystemIOProvider implements IOProvider<PayloadKind.Native
       getNativeWaker(this.config.waker),
       opts?.resume,
     );
+  }
+
+  /**
+   * The absolute local path of the entry, resolved like in every other method.
+   * With `write: true` the parent directory is created, as
+   * `getWritableStream` does, so a native tool can create the file.
+   * `expiresInSec` is ignored: a local path does not expire.
+   */
+  public async getNativeLocator(
+    path: string,
+    opts?: { write?: boolean; expiresInSec?: number },
+  ): Promise<string | undefined> {
+    const fullPath = resolve(path);
+    if (opts?.write) {
+      await mkdir(dirname(fullPath), { recursive: true });
+    }
+    return fullPath;
   }
 }

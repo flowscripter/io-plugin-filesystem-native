@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { copy } from "@flowscripter/pluggable-io-framework";
 import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
 import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
@@ -67,6 +67,40 @@ describe("NativeFilesystemIOProvider", () => {
     expect(deleteError).toBeInstanceOf(Error);
     expect((deleteError as Error).message).toBe((readError as Error).message);
     expect((deleteError as Error).message).toContain(path);
+  });
+
+  test("getNativeLocator returns the absolute path of an existing entry for reading", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "source.bin");
+    const locator = await provider.getNativeLocator(path);
+    expect(locator).toBe(path);
+    expect(new Uint8Array(await readFile(locator!))).toEqual(data);
+  });
+
+  test("getNativeLocator for reading creates nothing", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "locator-read", "missing.bin");
+    expect(await provider.getNativeLocator(path)).toBe(path);
+    expect(existsSync(join(dir, "locator-read"))).toBe(false);
+  });
+
+  test("getNativeLocator with write creates the parent directory and returns a writable path", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "locator-write", "sub", "out.bin");
+    const locator = await provider.getNativeLocator(path, { write: true });
+    expect(locator).toBe(path);
+    expect(existsSync(path)).toBe(false);
+    await writeFile(locator!, "written");
+    expect((await provider.getProperties(path)).size).toBe(7);
+  });
+
+  test("getNativeLocator resolves relative paths and parent segments like the other methods", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "source.bin");
+    for (const key of [relative(process.cwd(), path), `${dir}/sub/../source.bin`]) {
+      expect(await provider.getNativeLocator(key)).toBe(path);
+      expect((await provider.getProperties(key)).size).toBe(data.length);
+    }
   });
 
   test("does not implement listing, setting properties or multipart", () => {

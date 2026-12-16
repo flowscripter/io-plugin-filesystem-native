@@ -50,6 +50,17 @@ sequenceDiagram
   `<path>: <OS error>`, the same message a read of that path fails with.
 - Directories are not removed: deleting one fails with the OS error.
 
+## Native Locators
+
+- `getNativeLocator(path)` returns the absolute local path, resolved exactly
+  as the other methods resolve it. It doesn't check that the file exists.
+- With `write: true` the parent directory is created first, as for a writable
+  stream, and the returned path is where the tool should write.
+- `expiresInSec` is ignored, since a local path does not expire.
+- The provider has no root setting, so no method restricts which paths can be
+  addressed. Use io-plugin-filesystem with a `rootPath` to confine access to a
+  folder.
+
 ## Payload Converters
 
 - `native[host]` to `js` views a buffer from this plugin in place, and
