@@ -9,7 +9,7 @@ import type { NativeFilesystemLocation } from "../schema/nativeFilesystemLocatio
 /**
  * Splits a validated `file` location into a `LocationTarget`, joining `path`
  * and `filename` with the OS path separator. The config is the default
- * provider config.
+ * provider config, which has no `rootPath` and so is unrestricted.
  */
 export function toFileProviderInputs(location: NativeFilesystemLocation): {
   config: NativeFilesystemConfig;

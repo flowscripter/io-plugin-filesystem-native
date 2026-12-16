@@ -32,6 +32,9 @@
   fails with the same error as a read of it. There is no listing,
   `setProperties`, container creation, multipart or direct transfer, so
   container and pattern targets are not supported.
+- An optional `rootPath` in the provider config confines every method to a
+  folder: a path that escapes it, also through a symlink, is rejected. See
+  [Configuration](./README/configuration.md#provider-config).
 - `getNativeLocator(path, { write? })` returns the entry's absolute local
   path, so a native tool (ffprobe, mediainfo, exiftool, ...) can open the file
   itself. See [Behaviour](./README/behaviour.md#native-locators).

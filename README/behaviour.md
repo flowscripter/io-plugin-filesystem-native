@@ -57,9 +57,8 @@ sequenceDiagram
 - With `write: true` the parent directory is created first, as for a writable
   stream, and the returned path is where the tool should write.
 - `expiresInSec` is ignored, since a local path does not expire.
-- The provider has no root setting, so no method restricts which paths can be
-  addressed. Use io-plugin-filesystem with a `rootPath` to confine access to a
-  folder.
+- With a `rootPath`, a path that escapes the root is rejected, as in every
+  other method. The native tool itself is not confined to the root.
 
 ## Payload Converters
 

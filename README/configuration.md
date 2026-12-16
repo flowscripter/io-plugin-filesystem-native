@@ -8,8 +8,13 @@
   the ring. Defaults to 4. It is also the writer's `maxOutstanding`.
 - `waker`: how the native I/O threads notify the JS thread, `"callback"`
   (default) or `"worker"`.
+- `rootPath`: optional folder that confines the provider, as in
+  io-plugin-filesystem. Every path passed to a provider method is resolved
+  against it, and a path that escapes it, through `..`, an absolute path or a
+  symlink, is rejected. Omitted or `""` means no restriction.
 
-Locations parsed from strings, and the CLI, use the defaults.
+Locations parsed from strings, and the CLI, use the defaults, so they are
+unrestricted.
 
 ## Location
 
