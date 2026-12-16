@@ -68,8 +68,8 @@ describe("dynamic loading and registry negotiation", () => {
     protocol: "file",
     location: { path, filename },
   });
-  let dataDir: string;
-  let pluginFolder: string;
+  let dataDir = "";
+  let pluginFolder = "";
 
   async function createRegistry(plugins: string[]): Promise<ProviderRegistry> {
     const repository = new LocalFolderPluginRepository(pluginFolder, "manifest.json");
@@ -103,19 +103,27 @@ describe("dynamic loading and registry negotiation", () => {
     return registry;
   }
 
+  // The tsc build can take well over Bun's default 5 s hook timeout on slow CI runners. The built
+  // lib.js looks for the release build under dist/, so it loads the installed library or downloads
+  // the release one; importing it here keeps that download inside this hook's timeout too.
   beforeAll(async () => {
     const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
     if (build.exitCode !== 0) {
       throw new Error(`Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`);
     }
+    await import(join(packageRoot, "dist", "src", "lib.js"));
     dataDir = await mkdtemp(join(tmpdir(), "native-fs-plugin-data-"));
     pluginFolder = await mkdtemp(join(tmpdir(), "native-fs-plugin-repo-"));
     await writeFile(join(dataDir, "source.bin"), data);
-  });
+  }, 120_000);
 
   afterAll(async () => {
-    await rm(dataDir, { recursive: true, force: true });
-    await rm(pluginFolder, { recursive: true, force: true });
+    if (dataDir) {
+      await rm(dataDir, { recursive: true, force: true });
+    }
+    if (pluginFolder) {
+      await rm(pluginFolder, { recursive: true, force: true });
+    }
   });
 
   test("the built plugin keeps the API package as a bare import", async () => {
