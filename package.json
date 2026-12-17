@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@flowscripter/dynamic-plugin-framework": "^2.4.0",
-    "@flowscripter/io-plugin-filesystem": "2.2.0",
+    "@flowscripter/io-plugin-filesystem": "2.2.1",
     "@flowscripter/pluggable-io-framework": "^2.2.3",
     "@flowscripter/pluggable-io-framework-api": "^3.2.1",
     "@types/bun": "^1.4.5",
