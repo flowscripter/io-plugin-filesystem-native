@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { join, relative } from "node:path";
 import { copy } from "@flowscripter/pluggable-io-framework";
 import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
 import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
@@ -17,12 +17,9 @@ const context = {
 async function readFirstItem(provider: NativeFilesystemIOProvider, path: string): Promise<void> {
   const handle = await provider.getReadableStream(path);
   const reader = (handle.stream as ReadableStream<Item<PayloadKind.Native>>).getReader();
-  try {
-    const { value } = await reader.read();
-    value?.payload.release();
-  } finally {
-    reader.releaseLock();
-  }
+  const { value } = await reader.read();
+  value?.payload.release();
+  await reader.cancel();
 }
 
 describe("NativeFilesystemIOProvider", () => {
@@ -67,6 +64,108 @@ describe("NativeFilesystemIOProvider", () => {
     expect(deleteError).toBeInstanceOf(Error);
     expect((deleteError as Error).message).toBe((readError as Error).message);
     expect((deleteError as Error).message).toContain(path);
+  });
+
+  test("getNativeLocator returns the absolute path of an existing entry for reading", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "source.bin");
+    const locator = await provider.getNativeLocator(path);
+    expect(locator).toBe(path);
+    expect(new Uint8Array(await readFile(locator!))).toEqual(data);
+  });
+
+  test("getNativeLocator for reading creates nothing", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "locator-read", "missing.bin");
+    expect(await provider.getNativeLocator(path)).toBe(path);
+    expect(existsSync(join(dir, "locator-read"))).toBe(false);
+  });
+
+  test("getNativeLocator with write creates the parent directory and returns a writable path", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "locator-write", "sub", "out.bin");
+    const locator = await provider.getNativeLocator(path, { write: true });
+    expect(locator).toBe(path);
+    expect(existsSync(path)).toBe(false);
+    await writeFile(locator!, "written");
+    expect((await provider.getProperties(path)).size).toBe(7);
+  });
+
+  test("getNativeLocator resolves relative paths and parent segments like the other methods", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "source.bin");
+    for (const key of [relative(process.cwd(), path), `${dir}/sub/../source.bin`]) {
+      expect(await provider.getNativeLocator(key)).toBe(path);
+      expect((await provider.getProperties(key)).size).toBe(data.length);
+    }
+  });
+
+  describe("with a rootPath", () => {
+    let root: string;
+    let outsideFile: string;
+    let provider: NativeFilesystemIOProvider;
+
+    beforeAll(async () => {
+      root = join(dir, "root");
+      outsideFile = join(dir, "outside", "secret.bin");
+      await mkdir(root);
+      await mkdir(join(dir, "outside"));
+      await writeFile(outsideFile, "secret");
+      await symlink(
+        join(dir, "outside"),
+        join(root, "link"),
+        process.platform === "win32" ? "junction" : undefined,
+      );
+      provider = new NativeFilesystemIOProvider(
+        nativeFilesystemConfigSchema.parse({ rootPath: root }),
+      );
+    });
+
+    test("resolves relative and absolute paths within the root in every method", async () => {
+      const path = join(root, "sub", "a.bin");
+      expect(await provider.getNativeLocator("sub/a.bin", { write: true })).toBe(path);
+      const source = await new NativeFilesystemIOProvider(
+        nativeFilesystemConfigSchema.parse({}),
+      ).getReadableStream(join(dir, "source.bin"));
+      const sink = await provider.getWritableStream("sub/a.bin");
+      await (source.stream as ReadableStream<Item<PayloadKind.Native>>).pipeTo(
+        sink.stream as WritableStream<Item<PayloadKind.Native>>,
+      );
+      expect(new Uint8Array(await readFile(path))).toEqual(data);
+      expect(await provider.getNativeLocator(path)).toBe(path);
+      expect((await provider.getProperties("sub/a.bin")).size).toBe(data.length);
+      await readFirstItem(provider, "sub/a.bin");
+      await provider.delete("sub/a.bin");
+      expect(existsSync(path)).toBe(false);
+    });
+
+    for (const [name, escape] of [
+      ["a parent segment", () => "../outside/secret.bin"],
+      ["an absolute path", () => outsideFile],
+      ["a symlink", () => "link/secret.bin"],
+    ] as const) {
+      test(`rejects ${name} that escapes the root in every method`, async () => {
+        const path = escape();
+        for (const call of [
+          () => provider.getProperties(path),
+          () => provider.delete(path),
+          () => provider.getReadableStream(path),
+          () => provider.getWritableStream(path),
+          () => provider.getNativeLocator(path),
+          () => provider.getNativeLocator(path, { write: true }),
+        ] as (() => Promise<unknown>)[]) {
+          await expect(call()).rejects.toThrow(/outside provider root/);
+        }
+        expect(await readFile(outsideFile, "utf8")).toBe("secret");
+      });
+    }
+
+    test("a rejected write locator creates no directory outside the root", async () => {
+      await expect(provider.getNativeLocator("../new/out.bin", { write: true })).rejects.toThrow(
+        /outside provider root/,
+      );
+      expect(existsSync(join(dir, "new"))).toBe(false);
+    });
   });
 
   test("does not implement listing, setting properties or multipart", () => {
