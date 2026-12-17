@@ -7,7 +7,17 @@ import {
   type RangeReadable,
   type StreamHandle,
 } from "@flowscripter/pluggable-io-framework-api";
-import { encodePath, EOF, ERROR, lastError, native, OK, READ_TO_END, WOULD_BLOCK } from "../lib.ts";
+import {
+  encodePath,
+  EOF,
+  ERROR,
+  lastError,
+  lastOpenError,
+  native,
+  OK,
+  READ_TO_END,
+  WOULD_BLOCK,
+} from "../lib.ts";
 import type { NativeFilesystemConfig } from "../schema/nativeFilesystemConfigSchema.ts";
 import type { NativeWaker } from "../waker/NativeWaker.ts";
 import { createNativePayload } from "../util/nativeBuffer.ts";
@@ -40,7 +50,7 @@ function openReader(
     fillMode ? 1 : 0,
   );
   if (id === 0) {
-    throw new Error(lastError());
+    throw lastOpenError();
   }
   waker.open();
   let closed = false;
@@ -122,7 +132,8 @@ function itemStream(
  * stream yields native `host` payloads. `readRange` opens an independent
  * reader over a byte range, and `readInto` reads straight into a
  * sink-provided buffer. No native resources are allocated until the stream
- * is first read, a range is opened, or `readInto` is called.
+ * is first read, a range is opened, or `readInto` is called. Opening a file
+ * that does not exist fails with a `PermanentIOError`.
  */
 export function createNativeReadableHandle(
   fullPath: string,

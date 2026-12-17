@@ -4,7 +4,8 @@
 //! bounded ring of buffers. The exported functions never block: they return
 //! `WOULD_BLOCK` (2) and, once the handle is ready again, report its id
 //! through the registered ready callback or the blocking `wait_any`.
-//! Errors return -1 and are described by `last_error`.
+//! Errors return -1 and are described by `last_error`; `last_error_not_found`
+//! tells whether the error was a file that does not exist.
 
 pub mod fs;
 pub mod ring;
@@ -248,6 +249,12 @@ pub unsafe extern "C" fn last_error(out: *mut u8, capacity: usize) -> usize {
         std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, n);
     }
     bytes.len()
+}
+
+/// Returns 1 when the last error was a file that does not exist, else 0.
+#[no_mangle]
+pub extern "C" fn last_error_not_found() -> u32 {
+    fs::last_error_not_found() as u32
 }
 
 #[cfg(test)]

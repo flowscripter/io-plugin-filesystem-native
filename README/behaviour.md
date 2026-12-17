@@ -46,8 +46,12 @@ sequenceDiagram
 
 - `delete(path)` removes the file synchronously through the native library;
   it needs no I/O thread or waker.
-- A missing file, or any other failure, throws an `Error` whose message is
-  `<path>: <OS error>`, the same message a read of that path fails with.
+- A failure throws with the message `<path>: <OS error>`, the same message a
+  read of that path fails with.
+- A missing file, on `delete` or when a read opens the file (stream,
+  `readRange` or `readInto`), throws `PermanentIOError` from
+  `@flowscripter/pluggable-io-framework-api`, with the native `Error` as its
+  `cause`. Any other failure throws a plain `Error`.
 - Directories are not removed: deleting one fails with the OS error.
 
 ## Native Locators
