@@ -28,8 +28,9 @@
   `js` to `native[host]`, so the registry can bridge this plugin to any `js`
   provider when no common kind exists.
 - Locations, `getProperties` and `joinKey` behave exactly as in
-  io-plugin-filesystem. `delete` removes a file natively, and a missing file
-  fails with the same error as a read of it. There is no listing,
+  io-plugin-filesystem. `delete` removes a file natively. A read or `delete`
+  of a missing file fails with `PermanentIOError`, whose `cause` is the
+  native error; other I/O errors are plain `Error`s. There is no listing,
   `setProperties`, container creation, multipart or direct transfer, so
   container and pattern targets are not supported.
 - An optional `rootPath` in the provider config confines every method to a

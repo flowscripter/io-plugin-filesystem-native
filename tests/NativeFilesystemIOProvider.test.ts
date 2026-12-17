@@ -4,7 +4,7 @@ import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { copy } from "@flowscripter/pluggable-io-framework";
 import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
-import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
+import { type Item, PayloadKind, PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
 import { NativeFilesystemIOProvider } from "../src/NativeFilesystemIOProvider.ts";
 import { nativeFilesystemConfigSchema } from "../src/schema/nativeFilesystemConfigSchema.ts";
 import { nativeToJsPayloadConverter } from "../src/nativePayloadConverter.ts";
@@ -52,18 +52,56 @@ describe("NativeFilesystemIOProvider", () => {
     await provider.delete(path);
     expect(existsSync(path)).toBe(false);
     const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
-    expect(readError).toBeInstanceOf(Error);
+    expect(readError).toBeInstanceOf(PermanentIOError);
     expect((readError as Error).message).toContain(path);
   });
 
-  test("delete of a missing file fails with the same error as a read", async () => {
+  test("read of a missing file fails with PermanentIOError caused by the native error", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const path = join(dir, "missing-read.bin");
+    const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
+    expect(readError).toBeInstanceOf(PermanentIOError);
+    const cause = (readError as Error).cause;
+    expect(cause).toBeInstanceOf(Error);
+    expect(cause).not.toBeInstanceOf(PermanentIOError);
+    expect((cause as Error).message).toBe((readError as Error).message);
+    expect((readError as Error).message).toContain(path);
+  });
+
+  test("range read and readInto of a missing file fail with PermanentIOError", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const handle = await provider.getReadableStream(join(dir, "missing-range.bin"));
+    const range = await handle.readRange(0, 16);
+    const rangeError = await range
+      .getReader()
+      .read()
+      .catch((error: unknown) => error);
+    expect(rangeError).toBeInstanceOf(PermanentIOError);
+    const lease = { ptr: 0, length: 0 } as never;
+    const fillError = await handle.readInto(lease).catch((error: unknown) => error);
+    expect(fillError).toBeInstanceOf(PermanentIOError);
+  });
+
+  test("delete of a missing file fails with PermanentIOError, the same error as a read", async () => {
     const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
     const path = join(dir, "missing.bin");
     const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
     const deleteError = await provider.delete(path).catch((error: unknown) => error);
-    expect(deleteError).toBeInstanceOf(Error);
+    expect(deleteError).toBeInstanceOf(PermanentIOError);
+    expect((deleteError as Error).cause).toBeInstanceOf(Error);
+    expect((deleteError as Error).cause).not.toBeInstanceOf(PermanentIOError);
     expect((deleteError as Error).message).toBe((readError as Error).message);
     expect((deleteError as Error).message).toContain(path);
+  });
+
+  test("other open and delete errors are not PermanentIOError", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const readError = await readFirstItem(provider, dir).catch((error: unknown) => error);
+    expect(readError).toBeInstanceOf(Error);
+    expect(readError).not.toBeInstanceOf(PermanentIOError);
+    const deleteError = await provider.delete(dir).catch((error: unknown) => error);
+    expect(deleteError).toBeInstanceOf(Error);
+    expect(deleteError).not.toBeInstanceOf(PermanentIOError);
   });
 
   test("getNativeLocator returns the absolute path of an existing entry for reading", async () => {

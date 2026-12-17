@@ -7,7 +7,7 @@ import {
   type ResumeToken,
 } from "@flowscripter/pluggable-io-framework-api";
 import type { NativeFilesystemConfig } from "./schema/nativeFilesystemConfigSchema.ts";
-import { encodePath, lastError, native, OK } from "./lib.ts";
+import { encodePath, lastOpenError, native, OK } from "./lib.ts";
 import { resolvePath } from "./resolvePath.ts";
 import { createNativeReadableHandle } from "./stream/createNativeReadableHandle.ts";
 import { createNativeWritableHandle } from "./stream/createNativeWritableHandle.ts";
@@ -41,13 +41,13 @@ export class NativeFilesystemIOProvider implements IOProvider<PayloadKind.Native
   }
 
   /**
-   * Removes the file at `path`. A missing file fails with the same error a
-   * read of it gives.
+   * Removes the file at `path`. A missing file fails with a
+   * `PermanentIOError`, the same error a read of it gives.
    */
   public async delete(path: string): Promise<void> {
     const encoded = encodePath(resolvePath(this.rootPath, path));
     if (native.file_delete(encoded.ptr as never, BigInt(encoded.length)) !== OK) {
-      throw new Error(lastError());
+      throw lastOpenError();
     }
   }
 
