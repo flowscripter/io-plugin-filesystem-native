@@ -18,10 +18,10 @@
 - Reads and writes run on Rust threads. Each reader or writer handle owns one
   I/O thread feeding or draining a bounded ring of buffers, and the JS side
   only calls non-blocking entry points, so the event loop is never blocked.
-- Items carry `NativePayload` buffers allocated by Rust. They reach a native
+- Items carry [`NativePayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/NativePayload.html) buffers allocated by Rust. They reach a native
   sink without being copied into the JS heap.
-- Readable handles are `RangeReadable` and `FillReadable`; writable handles
-  are `BufferProvider` and `ResumableWritable`, so a native to native copy
+- Readable handles are [`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html) and [`FillReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/FillReadable.html); writable handles
+  are [`BufferProvider`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/BufferProvider.html) and [`ResumableWritable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ResumableWritable.html), so a native to native copy
   takes the engine's lease path and the reader fills the writer's buffers
   directly.
 - Registers two zero-cost payload converters, `native[host]` to `js` and
@@ -29,7 +29,7 @@
   provider when no common kind exists.
 - Locations, `getProperties` and `joinKey` behave exactly as in
   io-plugin-filesystem. `delete` removes a file natively. A read, `delete`
-  or `getProperties` of a missing path fails with `PermanentIOError`, whose
+  or `getProperties` of a missing path fails with [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html), whose
   `cause` is the original error; other I/O errors are plain `Error`s. There is no listing,
   `setProperties`, container creation, multipart or direct transfer, so
   container and pattern targets are not supported.
@@ -62,12 +62,12 @@
 Install the plugin from npm where a
 [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
 host discovers plugins. `@flowscripter/pluggable-io-framework-api` is a peer
-dependency: the host supplies it with `registerSharedModules`, and the plugin
+dependency: the host supplies it with [`registerSharedModules`](https://flowscripter.github.io/dynamic-plugin-framework/functions/registerSharedModules.html), and the plugin
 declares that peer range in `sharedModules` (read at build time from
 `package.json`), so errors such as
-`PermanentIOError` pass `instanceof` checks across the plugin boundary. With both filesystem plugins installed, the payload
+[`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) pass `instanceof` checks across the plugin boundary. With both filesystem plugins installed, the payload
 kind selects the implementation (`registry` is a discovered
-`ProviderRegistry`):
+[`ProviderRegistry`](https://flowscripter.github.io/pluggable-io-framework/classes/ProviderRegistry.html)):
 
 ```typescript
 const { source, dest, options } = await registry.createProvidersForTransfer(

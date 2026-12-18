@@ -4,7 +4,7 @@
 
 Each reader or writer handle owns one Rust thread and a bounded ring of
 buffers. JS calls only non-blocking entry points that return a buffer, end of
-file, an error or `WOULD_BLOCK`. On `WOULD_BLOCK` the native side records that
+file, an error or [`WOULD_BLOCK`](https://docs.rs/flowscripter_io_plugin_filesystem_native/latest/flowscripter_io_plugin_filesystem_native/fs/constant.WOULD_BLOCK.html). On [`WOULD_BLOCK`](https://docs.rs/flowscripter_io_plugin_filesystem_native/latest/flowscripter_io_plugin_filesystem_native/fs/constant.WOULD_BLOCK.html) the native side records that
 a JS waiter exists, and the JS side awaits the waker until the I/O thread
 reports the handle ready.
 
@@ -24,7 +24,7 @@ sequenceDiagram
 
 ## Reading
 
-- The stream yields `NativePayload` items on the `host` domain. Each item is
+- The stream yields [`NativePayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/NativePayload.html) items on the `host` domain. Each item is
   one buffer read from the file, which costs one copy from the page cache.
 - `release()` returns the buffer to the Rust allocator and is idempotent.
 - `readRange(start, end)` opens an independent reader over the range with an
@@ -49,7 +49,7 @@ sequenceDiagram
 - A failure throws with the message `<path>: <OS error>`, the same message a
   read of that path fails with.
 - A missing file, on `delete` or when a read opens the file (stream,
-  `readRange` or `readInto`), throws `PermanentIOError` from
+  `readRange` or `readInto`), throws [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) from
   `@flowscripter/pluggable-io-framework-api`, with the native `Error` as its
   `cause`. Any other failure throws a plain `Error`.
 - Directories are not removed: deleting one fails with the OS error.
@@ -57,7 +57,7 @@ sequenceDiagram
 ## Properties
 
 - `getProperties(path)` stats the path with `node:fs`. A missing path
-  (`ENOENT`) throws `PermanentIOError` with the `stat` error as its `cause`,
+  (`ENOENT`) throws [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) with the `stat` error as its `cause`,
   as io-plugin-filesystem does. Any other failure throws the `stat` error
   unchanged.
 
