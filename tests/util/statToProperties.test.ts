@@ -41,9 +41,9 @@ describe("statToProperties", () => {
   });
 
   test("rethrows other stat errors unchanged", async () => {
-    const error = await statToProperties(join(dir, "a.txt", "child")).catch((e: unknown) => e);
+    const error = await statToProperties(join(dir, "a\0b")).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(PermanentIOError);
-    expect((error as NodeJS.ErrnoException).code).toBe("ENOTDIR");
+    expect((error as NodeJS.ErrnoException).code).toBe("ERR_INVALID_ARG_VALUE");
   });
 });
