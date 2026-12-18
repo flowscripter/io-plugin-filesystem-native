@@ -94,6 +94,15 @@ describe("NativeFilesystemIOProvider", () => {
     expect((deleteError as Error).message).toContain(path);
   });
 
+  test("getProperties of a missing path fails with PermanentIOError caused by the stat error", async () => {
+    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const error = await provider
+      .getProperties(join(dir, "missing-props.bin"))
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PermanentIOError);
+    expect(((error as Error).cause as NodeJS.ErrnoException).code).toBe("ENOENT");
+  });
+
   test("other open and delete errors are not PermanentIOError", async () => {
     const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
     const readError = await readFirstItem(provider, dir).catch((error: unknown) => error);
