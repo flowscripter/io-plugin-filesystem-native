@@ -72,7 +72,7 @@ is hashed again, and a copy that no longer matches is downloaded again once. A
 copy that still fails is never loaded. The local release build is not
 verified.
 
-If none works it throws a `LibraryNotFoundError` listing the candidates it
+If none works it throws a [`LibraryNotFoundError`](https://flowscripter.github.io/bun-ffi-loader/classes/LibraryNotFoundError.html) listing the candidates it
 tried.
 
 ## Benchmark
