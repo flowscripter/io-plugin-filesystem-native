@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
 import { statToProperties } from "../../src/util/statToProperties.ts";
 
 describe("statToProperties", () => {
@@ -30,7 +31,19 @@ describe("statToProperties", () => {
     expect(properties.size).toBeUndefined();
   });
 
-  test("rejects a missing path", async () => {
-    await expect(statToProperties(join(dir, "missing"))).rejects.toThrow();
+  test("rejects a missing path with PermanentIOError caused by the ENOENT error", async () => {
+    const error = await statToProperties(join(dir, "missing")).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PermanentIOError);
+    const cause = (error as Error).cause as NodeJS.ErrnoException;
+    expect(cause).toBeInstanceOf(Error);
+    expect(cause).not.toBeInstanceOf(PermanentIOError);
+    expect(cause.code).toBe("ENOENT");
+  });
+
+  test("rethrows other stat errors unchanged", async () => {
+    const error = await statToProperties(join(dir, "a\0b")).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(PermanentIOError);
+    expect((error as NodeJS.ErrnoException).code).toBe("ERR_INVALID_ARG_VALUE");
   });
 });

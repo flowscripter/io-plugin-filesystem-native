@@ -54,6 +54,13 @@ sequenceDiagram
   `cause`. Any other failure throws a plain `Error`.
 - Directories are not removed: deleting one fails with the OS error.
 
+## Properties
+
+- `getProperties(path)` stats the path with `node:fs`. A missing path
+  (`ENOENT`) throws `PermanentIOError` with the `stat` error as its `cause`,
+  as io-plugin-filesystem does. Any other failure throws the `stat` error
+  unchanged.
+
 ## Native Locators
 
 - `getNativeLocator(path)` returns the absolute local path, resolved exactly
