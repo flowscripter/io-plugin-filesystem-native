@@ -52,10 +52,10 @@
   },
   "devDependencies": {
     "@flowscripter/dynamic-plugin-framework": "^2.4.0",
-    "@flowscripter/io-plugin-filesystem": "2.2.1",
-    "@flowscripter/pluggable-io-framework": "^2.2.3",
+    "@flowscripter/io-plugin-filesystem": "2.2.2",
+    "@flowscripter/pluggable-io-framework": "^2.2.4",
     "@flowscripter/pluggable-io-framework-api": "^3.2.1",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0"
@@ -63,7 +63,7 @@
   "peerDependencies": {
     "@flowscripter/dynamic-plugin-framework": "*",
     "@flowscripter/pluggable-io-framework-api": "^3.1.18",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "ffiLibBaseUri": "https://github.com/flowscripter/io-plugin-filesystem-native/releases/download/v1.5.2",
   "pluggable-io-framework": {
