@@ -4,7 +4,7 @@
 
 Each reader or writer handle owns one Rust thread and a bounded ring of
 buffers. JS calls only non-blocking entry points that return a buffer, end of
-file, an error or `WOULD_BLOCK`. On `WOULD_BLOCK` the native side records that
+file, an error or [`WOULD_BLOCK`](https://docs.rs/flowscripter_io_plugin_filesystem_native/latest/flowscripter_io_plugin_filesystem_native/fs/constant.WOULD_BLOCK.html). On [`WOULD_BLOCK`](https://docs.rs/flowscripter_io_plugin_filesystem_native/latest/flowscripter_io_plugin_filesystem_native/fs/constant.WOULD_BLOCK.html) the native side records that
 a JS waiter exists, and the JS side awaits the waker until the I/O thread
 reports the handle ready.
 
@@ -24,7 +24,7 @@ sequenceDiagram
 
 ## Reading
 
-- The stream yields `NativePayload` items on the `host` domain. Each item is
+- The stream yields [`NativePayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/NativePayload.html) items on the `host` domain. Each item is
   one buffer read from the file, which costs one copy from the page cache.
 - `release()` returns the buffer to the Rust allocator and is idempotent.
 - `readRange(start, end)` opens an independent reader over the range with an
@@ -41,6 +41,35 @@ sequenceDiagram
   writing, and releasing without committing returns it to the pool.
 - `resumeToken()` reports the bytes written, plus the start offset. Resuming
   reopens the file for append from its current size, reported as `startOffset`.
+
+## Deleting
+
+- `delete(path)` removes the file synchronously through the native library;
+  it needs no I/O thread or waker.
+- A failure throws with the message `<path>: <OS error>`, the same message a
+  read of that path fails with.
+- A missing file, on `delete` or when a read opens the file (stream,
+  `readRange` or `readInto`), throws [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) from
+  `@flowscripter/pluggable-io-framework-api`, with the native `Error` as its
+  `cause`. Any other failure throws a plain `Error`.
+- Directories are not removed: deleting one fails with the OS error.
+
+## Properties
+
+- `getProperties(path)` stats the path with `node:fs`. A missing path
+  (`ENOENT`) throws [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) with the `stat` error as its `cause`,
+  as io-plugin-filesystem does. Any other failure throws the `stat` error
+  unchanged.
+
+## Native Locators
+
+- `getNativeLocator(path)` returns the absolute local path, resolved exactly
+  as the other methods resolve it. It doesn't check that the file exists.
+- With `write: true` the parent directory is created first, as for a writable
+  stream, and the returned path is where the tool should write.
+- `expiresInSec` is ignored, since a local path does not expire.
+- With a `rootPath`, a path that escapes the root is rejected, as in every
+  other method. The native tool itself is not confined to the root.
 
 ## Payload Converters
 

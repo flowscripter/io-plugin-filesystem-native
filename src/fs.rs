@@ -13,7 +13,10 @@ pub const WOULD_BLOCK: i32 = 2;
 pub const ERROR: i32 = -1;
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
-static LAST_ERROR: Mutex<String> = Mutex::new(String::new());
+static LAST_ERROR: Mutex<LastError> = Mutex::new(LastError {
+    message: String::new(),
+    not_found: false,
+});
 static READERS: LazyLock<Mutex<HashMap<u32, Arc<Reader>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 static WRITERS: LazyLock<Mutex<HashMap<u32, Arc<Writer>>>> =
@@ -25,12 +28,34 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+struct LastError {
+    message: String,
+    not_found: bool,
+}
+
 pub fn set_error(message: impl ToString) {
-    *lock(&LAST_ERROR) = message.to_string();
+    *lock(&LAST_ERROR) = LastError {
+        message: message.to_string(),
+        not_found: false,
+    };
+}
+
+/// Records `error` for `path` as `<path>: <io error>`, noting whether the
+/// file was not found.
+fn set_io_error(path: &str, error: &std::io::Error) {
+    *lock(&LAST_ERROR) = LastError {
+        message: format!("{path}: {error}"),
+        not_found: error.kind() == std::io::ErrorKind::NotFound,
+    };
 }
 
 pub fn last_error() -> String {
-    lock(&LAST_ERROR).clone()
+    lock(&LAST_ERROR).message.clone()
+}
+
+/// Whether the last error was a file that does not exist.
+pub fn last_error_not_found() -> bool {
+    lock(&LAST_ERROR).not_found
 }
 
 /// A leaked buffer's raw parts, handed to the JS side until `buffer_free`.
@@ -189,7 +214,7 @@ pub fn reader_open(
     let file = match opened {
         Ok(file) => file,
         Err(error) => {
-            set_error(format!("{path}: {error}"));
+            set_io_error(path, &error);
             return 0;
         }
     };
@@ -379,6 +404,18 @@ fn writer_loop(writer: Arc<Writer>, mut file: File) {
             }
         }
         writer.finish(state);
+    }
+}
+
+/// Removes the file at `path`. Returns `OK`, or `ERROR` with the error
+/// recorded in the same `<path>: <io error>` form as a failed open.
+pub fn delete_file(path: &str) -> i32 {
+    match std::fs::remove_file(path) {
+        Ok(()) => OK,
+        Err(error) => {
+            set_io_error(path, &error);
+            ERROR
+        }
     }
 }
 
@@ -648,12 +685,32 @@ mod tests {
 
     #[test]
     fn open_errors_are_reported() {
+        let _guard = lock(&TEST_LOCK);
         assert_eq!(
             reader_open("/nonexistent/fsnative", 0, u64::MAX, 16, 2, false),
             0
         );
         assert!(last_error().contains("/nonexistent/fsnative"));
+        assert!(last_error_not_found());
         assert_eq!(writer_open("/nonexistent/dir/file", 2, 16, false), 0);
+        set_error("other");
+        assert!(!last_error_not_found());
+    }
+
+    #[test]
+    fn delete_removes_the_file() {
+        let _guard = lock(&TEST_LOCK);
+        let path = temp_path("delete");
+        std::fs::write(&path, b"data").unwrap();
+        assert_eq!(delete_file(&path), OK);
+        assert!(!std::path::Path::new(&path).exists());
+        assert_eq!(reader_open(&path, 0, u64::MAX, 16, 2, false), 0);
+        let read_error = last_error();
+        assert!(last_error_not_found());
+        set_error("other");
+        assert_eq!(delete_file(&path), ERROR);
+        assert_eq!(last_error(), read_error);
+        assert!(last_error_not_found());
     }
 
     #[test]

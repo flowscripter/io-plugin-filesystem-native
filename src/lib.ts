@@ -1,5 +1,6 @@
 import path from "node:path";
 import { FFIType, ptr } from "bun:ffi";
+import { PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
 import { getLibPath, loadLibrary, type LoadLibraryOptions } from "@flowscripter/bun-ffi-loader";
 import packageJson from "../package.json";
 
@@ -59,10 +60,12 @@ export const { symbols: native } = await loadLibrary(
     writer_close: { args: [FFIType.u32], returns: FFIType.i32 },
     writer_abort: { args: [FFIType.u32], returns: FFIType.void },
     writer_free: { args: [FFIType.u32], returns: FFIType.void },
+    file_delete: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
     set_ready_callback: { args: [FFIType.ptr], returns: FFIType.void },
     wait_any: { args: [], returns: FFIType.u32 },
     waker_shutdown: { args: [], returns: FFIType.void },
     last_error: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.u64_fast },
+    last_error_not_found: { args: [], returns: FFIType.u32 },
     version: { args: [], returns: FFIType.cstring },
   },
   loaderOptions,
@@ -97,4 +100,17 @@ export function lastError(): string {
   const buffer = new Uint8Array(length);
   native.last_error(ptr(buffer), BigInt(length));
   return decoder.decode(buffer);
+}
+
+/**
+ * An error for the last failed open or delete: a `PermanentIOError` when the
+ * file does not exist, with the native error as its `cause`, otherwise the
+ * native error itself.
+ */
+export function lastOpenError(): Error {
+  const error = new Error(lastError());
+  if (native.last_error_not_found() === 1) {
+    return new PermanentIOError(error.message, { cause: error });
+  }
+  return error;
 }
