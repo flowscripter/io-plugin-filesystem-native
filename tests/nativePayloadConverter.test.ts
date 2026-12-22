@@ -27,7 +27,10 @@ async function readNativeItems(
     { chunkSize: 4096, depth: 2, waker: "callback" },
     getNativeWaker("callback"),
   );
-  return { items: await readAll(handle.stream as ReadableStream<Item>), cleanup };
+  return {
+    items: await readAll(handle.stream as ReadableStream<Item>),
+    cleanup,
+  };
 }
 
 describe("nativePayloadConverter", () => {
@@ -36,17 +39,25 @@ describe("nativePayloadConverter", () => {
       nativeToJsPayloadConverter,
       jsToNativePayloadConverter,
     ]);
-    expect(nativeToJsPayloadConverter.from).toEqual({ kind: PayloadKind.Native, domain: "host" });
+    expect(nativeToJsPayloadConverter.from).toEqual({
+      kind: PayloadKind.Native,
+      domain: "host",
+    });
     expect(nativeToJsPayloadConverter.to).toEqual({ kind: PayloadKind.Js });
     expect(nativeToJsPayloadConverter.cost).toBe(0);
     expect(jsToNativePayloadConverter.from).toEqual({ kind: PayloadKind.Js });
-    expect(jsToNativePayloadConverter.to).toEqual({ kind: PayloadKind.Native, domain: "host" });
+    expect(jsToNativePayloadConverter.to).toEqual({
+      kind: PayloadKind.Native,
+      domain: "host",
+    });
     expect(jsToNativePayloadConverter.cost).toBe(0);
   });
 
   test("native to js gives a byte-identical view that outlives the payload release", async () => {
     const { items, cleanup } = await readNativeItems(10_000);
-    const converted = items.map((item) => nativeToJsPayloadConverter.convert(item));
+    const converted = items.map((item) =>
+      nativeToJsPayloadConverter.convert(item),
+    );
     for (const item of items) {
       (item.payload as NativePayload).release();
     }
@@ -98,7 +109,9 @@ describe("nativePayloadConverter", () => {
     expect(payload.domain).toBe("host");
     expect(payload.length).toBe(128);
     expect(converted.attributes).toEqual({ n: 2 });
-    expect(new Uint8Array(toArrayBuffer(payload.ptr as never, 0, payload.length))).toEqual(data);
+    expect(
+      new Uint8Array(toArrayBuffer(payload.ptr as never, 0, payload.length)),
+    ).toEqual(data);
     payload.release();
   });
 

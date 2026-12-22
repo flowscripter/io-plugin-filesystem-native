@@ -10,7 +10,14 @@ import {
   type ResumeToken,
   type StreamHandle,
 } from "@flowscripter/pluggable-io-framework-api";
-import { encodePath, ERROR, lastError, native, OK, WOULD_BLOCK } from "../lib.ts";
+import {
+  encodePath,
+  ERROR,
+  lastError,
+  native,
+  OK,
+  WOULD_BLOCK,
+} from "../lib.ts";
 import type { NativeFilesystemConfig } from "../schema/nativeFilesystemConfigSchema.ts";
 import type { NativeWaker } from "../waker/NativeWaker.ts";
 
@@ -158,7 +165,11 @@ export async function createNativeWritableHandle(
     resumeToken: () => ({ offset: startOffset + snapshot() }),
     async acquire(): Promise<BufferLease> {
       for (;;) {
-        const result = native.writer_try_acquire(id, slotsPtr as never, (slotsPtr + 8) as never);
+        const result = native.writer_try_acquire(
+          id,
+          slotsPtr as never,
+          (slotsPtr + 8) as never,
+        );
         if (result === OK) {
           break;
         }
@@ -180,7 +191,9 @@ export async function createNativeWritableHandle(
             return;
           }
           settled = true;
-          if (native.writer_commit(id, leasePtr as never, BigInt(length)) !== OK) {
+          if (
+            native.writer_commit(id, leasePtr as never, BigInt(length)) !== OK
+          ) {
             throw new Error(lastError());
           }
         },

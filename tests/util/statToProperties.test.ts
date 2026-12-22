@@ -32,7 +32,9 @@ describe("statToProperties", () => {
   });
 
   test("rejects a missing path with PermanentIOError caused by the ENOENT error", async () => {
-    const error = await statToProperties(join(dir, "missing")).catch((e: unknown) => e);
+    const error = await statToProperties(join(dir, "missing")).catch(
+      (e: unknown) => e,
+    );
     expect(error).toBeInstanceOf(PermanentIOError);
     const cause = (error as Error).cause as NodeJS.ErrnoException;
     expect(cause).toBeInstanceOf(Error);
@@ -41,7 +43,9 @@ describe("statToProperties", () => {
   });
 
   test("rethrows other stat errors unchanged", async () => {
-    const error = await statToProperties(join(dir, "a\0b")).catch((e: unknown) => e);
+    const error = await statToProperties(join(dir, "a\0b")).catch(
+      (e: unknown) => e,
+    );
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(PermanentIOError);
     expect((error as NodeJS.ErrnoException).code).toBe("ERR_INVALID_ARG_VALUE");

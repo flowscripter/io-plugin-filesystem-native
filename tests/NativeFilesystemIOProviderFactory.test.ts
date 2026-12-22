@@ -14,7 +14,9 @@ describe("nativeFilesystemIOProviderFactory", () => {
   test("parses locations like the filesystem plugin", () => {
     const location = factory.locationSchema.parse(
       factory.parseLocationString(
-        process.platform === "win32" ? "file:///C:/data/a.txt" : "file:///data/a.txt",
+        process.platform === "win32"
+          ? "file:///C:/data/a.txt"
+          : "file:///data/a.txt",
       ),
     );
     expect(factory.toProviderInputs(location).target).toEqual({
@@ -24,9 +26,14 @@ describe("nativeFilesystemIOProviderFactory", () => {
   });
 
   test("creates a native provider from the parsed config", async () => {
-    const provider = await factory.createProvider(factory.configSchema.parse({ chunkSize: 2048 }), {
-      resolver: { createProviderForLocation: () => Promise.reject(new Error("unused")) },
-    });
+    const provider = await factory.createProvider(
+      factory.configSchema.parse({ chunkSize: 2048 }),
+      {
+        resolver: {
+          createProviderForLocation: () => Promise.reject(new Error("unused")),
+        },
+      },
+    );
     expect(provider).toBeInstanceOf(NativeFilesystemIOProvider);
     expect(provider.kind).toBe(PayloadKind.Native);
     expect((provider as NativeFilesystemIOProvider).rootPath).toBe("");
@@ -36,9 +43,13 @@ describe("nativeFilesystemIOProviderFactory", () => {
     const provider = await factory.createProvider(
       factory.configSchema.parse({ rootPath: "data" }),
       {
-        resolver: { createProviderForLocation: () => Promise.reject(new Error("unused")) },
+        resolver: {
+          createProviderForLocation: () => Promise.reject(new Error("unused")),
+        },
       },
     );
-    expect((provider as NativeFilesystemIOProvider).rootPath).toBe(resolve("data"));
+    expect((provider as NativeFilesystemIOProvider).rootPath).toBe(
+      resolve("data"),
+    );
   });
 });

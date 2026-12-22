@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -29,7 +36,9 @@ const API_PACKAGE = "@flowscripter/pluggable-io-framework-api";
 const apiPackageJson = (await Bun.file(
   join(packageRoot, "node_modules", API_PACKAGE, "package.json"),
 ).json()) as { version: string };
-registerSharedModules({ [API_PACKAGE]: { version: apiPackageJson.version, exports: api } });
+registerSharedModules({
+  [API_PACKAGE]: { version: apiPackageJson.version, exports: api },
+});
 
 describe("nativeFilesystemPlugin", () => {
   test("registers the factory and both converters on their extension points", async () => {
@@ -39,9 +48,15 @@ describe("nativeFilesystemPlugin", () => {
       PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT,
       PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT,
     ]);
-    expect(await descriptors[0]?.factory.create()).toBe(nativeFilesystemIOProviderFactory);
-    expect(await descriptors[1]?.factory.create()).toBe(nativePayloadConverters[0]);
-    expect(await descriptors[2]?.factory.create()).toBe(nativePayloadConverters[1]);
+    expect(await descriptors[0]?.factory.create()).toBe(
+      nativeFilesystemIOProviderFactory,
+    );
+    expect(await descriptors[1]?.factory.create()).toBe(
+      nativePayloadConverters[0],
+    );
+    expect(await descriptors[2]?.factory.create()).toBe(
+      nativePayloadConverters[1],
+    );
   });
 
   test("declares the API package as a shared module with the peer dependency range", () => {
@@ -61,7 +76,12 @@ describe("dynamic loading and registry negotiation", () => {
     "dist",
     "index.js",
   );
-  const memoryPlugin = join(packageRoot, "tests", "fixtures", "jsOnlyPlugin.ts");
+  const memoryPlugin = join(
+    packageRoot,
+    "tests",
+    "fixtures",
+    "jsOnlyPlugin.ts",
+  );
   const data = sampleBytes(500_000);
   const memory = { protocol: "mem", location: { path: "target" } };
   const file = (path: string, filename: string) => ({
@@ -72,8 +92,14 @@ describe("dynamic loading and registry negotiation", () => {
   let pluginFolder = "";
 
   async function createRegistry(plugins: string[]): Promise<ProviderRegistry> {
-    const repository = new LocalFolderPluginRepository(pluginFolder, "manifest.json");
-    const all: Record<string, { bundlePath: string; extensionPoints: string[] }> = {
+    const repository = new LocalFolderPluginRepository(
+      pluginFolder,
+      "manifest.json",
+    );
+    const all: Record<
+      string,
+      { bundlePath: string; extensionPoints: string[] }
+    > = {
       native: {
         bundlePath: nativeBundle,
         extensionPoints: [
@@ -83,11 +109,15 @@ describe("dynamic loading and registry negotiation", () => {
       },
       js: {
         bundlePath: jsFilesystemBundle,
-        extensionPoints: [PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT],
+        extensionPoints: [
+          PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
+        ],
       },
       mem: {
         bundlePath: memoryPlugin,
-        extensionPoints: [PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT],
+        extensionPoints: [
+          PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
+        ],
       },
     };
     await repository.writeManifest(
@@ -98,7 +128,9 @@ describe("dynamic loading and registry negotiation", () => {
         version: "0.1.0",
       })),
     );
-    const registry = new ProviderRegistry(new DefaultPluginManager([repository]));
+    const registry = new ProviderRegistry(
+      new DefaultPluginManager([repository]),
+    );
     await registry.discover();
     return registry;
   }
@@ -109,7 +141,9 @@ describe("dynamic loading and registry negotiation", () => {
   beforeAll(async () => {
     const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
     if (build.exitCode !== 0) {
-      throw new Error(`Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`);
+      throw new Error(
+        `Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`,
+      );
     }
     await import(join(packageRoot, "dist", "src", "lib.js"));
     dataDir = await mkdtemp(join(tmpdir(), "native-fs-plugin-data-"));
@@ -136,7 +170,9 @@ describe("dynamic loading and registry negotiation", () => {
 
   test("the built plugin declares the API range from the peer dependency", async () => {
     const builtPlugin = (
-      await import(join(packageRoot, "dist", "src", "NativeFilesystemPlugin.js"))
+      await import(
+        join(packageRoot, "dist", "src", "NativeFilesystemPlugin.js")
+      )
     ).default;
     expect(builtPlugin.sharedModules).toEqual({
       [API_PACKAGE]: packageJson.peerDependencies[API_PACKAGE],
@@ -151,7 +187,10 @@ describe("dynamic loading and registry negotiation", () => {
 
   test("with both file factories installed, auto picks js and native picks this plugin", async () => {
     const registry = await createRegistry(["js", "native"]);
-    expect(registry.getKinds("file").sort()).toEqual([PayloadKind.Js, PayloadKind.Native]);
+    expect(registry.getKinds("file").sort()).toEqual([
+      PayloadKind.Js,
+      PayloadKind.Native,
+    ]);
 
     const auto = await registry.createProvidersForTransfer(
       file(dataDir, "source.bin"),
@@ -176,7 +215,9 @@ describe("dynamic loading and registry negotiation", () => {
       { ...native.options, directTransfer: false },
     );
     expect(result.bytes).toBe(data.length);
-    expect(new Uint8Array(await readFile(join(dataDir, "native.bin")))).toEqual(data);
+    expect(new Uint8Array(await readFile(join(dataDir, "native.bin")))).toEqual(
+      data,
+    );
   });
 
   test("an explicit native kind with a protocol that has no native factory fails", async () => {
@@ -190,7 +231,10 @@ describe("dynamic loading and registry negotiation", () => {
 
   test("with only this plugin native, the registered converter bridges to a js protocol", async () => {
     const registry = await createRegistry(["native", "mem"]);
-    const transfer = await registry.createProvidersForTransfer(file(dataDir, "source.bin"), memory);
+    const transfer = await registry.createProvidersForTransfer(
+      file(dataDir, "source.bin"),
+      memory,
+    );
     expect(transfer.source.provider.kind).toBe(PayloadKind.Native);
     expect(transfer.dest.provider.kind).toBe(PayloadKind.Js);
     expect(transfer.options.converter).toBeDefined();
@@ -210,7 +254,9 @@ describe("NpmPluginRepository discovery", () => {
   let nodeModulesPath: string;
 
   beforeAll(async () => {
-    nodeModulesPath = await mkdtemp(join(tmpdir(), "io-plugin-filesystem-native-npm-repo-"));
+    nodeModulesPath = await mkdtemp(
+      join(tmpdir(), "io-plugin-filesystem-native-npm-repo-"),
+    );
     await mkdir(join(nodeModulesPath, "@flowscripter"), { recursive: true });
     await symlink(
       packageRoot,
@@ -228,7 +274,9 @@ describe("NpmPluginRepository discovery", () => {
       nodeModulesPath,
       packageJsonNamespace: PACKAGE_JSON_NAMESPACE,
     });
-    const registry = new ProviderRegistry(new DefaultPluginManager([repository]));
+    const registry = new ProviderRegistry(
+      new DefaultPluginManager([repository]),
+    );
     await registry.discover();
     expect(registry.getKinds("file")).toEqual([PayloadKind.Native]);
     expect(registry.getConverters().length).toBe(2);
@@ -239,9 +287,13 @@ describe("npm package contents", () => {
   test("ships the compiled entry point and declarations and no bundle", () => {
     const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
     expect(build.exitCode).toBe(0);
-    const pack = Bun.spawnSync(["npm", "pack", "--dry-run", "--json"], { cwd: packageRoot });
+    const pack = Bun.spawnSync(["npm", "pack", "--dry-run", "--json"], {
+      cwd: packageRoot,
+    });
     expect(pack.exitCode).toBe(0);
-    const [result] = JSON.parse(pack.stdout.toString()) as [{ files: { path: string }[] }];
+    const [result] = JSON.parse(pack.stdout.toString()) as [
+      { files: { path: string }[] },
+    ];
     const paths = result.files.map((entry) => entry.path);
     expect(paths).toContain("dist/index.js");
     expect(paths).toContain("dist/index.d.ts");
@@ -251,7 +303,10 @@ describe("npm package contents", () => {
   }, 120_000);
 
   test("declares the API package as a peer dependency", () => {
-    const manifest = packageJson as unknown as Record<string, Record<string, string> | undefined>;
+    const manifest = packageJson as unknown as Record<
+      string,
+      Record<string, string> | undefined
+    >;
     expect(manifest["peerDependencies"]?.[API_PACKAGE]).toBeDefined();
     expect(manifest["dependencies"]?.[API_PACKAGE]).toBeUndefined();
   });

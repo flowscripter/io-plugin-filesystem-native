@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { resolvePath } from "../src/resolvePath.ts";
@@ -20,7 +26,12 @@ describe("resolvePath", () => {
     // both end with the platform separator, which is exactly what triggers
     // the double-separator bug this test guards against.
     const filesystemRoot = resolve(sep);
-    const absolutePath = resolve(filesystemRoot, "tmp", "somewhere", "file.txt");
+    const absolutePath = resolve(
+      filesystemRoot,
+      "tmp",
+      "somewhere",
+      "file.txt",
+    );
     expect(resolvePath(filesystemRoot, absolutePath)).toBe(absolutePath);
   });
 
@@ -37,7 +48,9 @@ describe("resolvePath", () => {
     // must genuinely mean "no restriction" everywhere, not just within one
     // drive's root. Simulate a path on a different drive than cwd's.
     const otherDrivePath =
-      process.platform === "win32" ? "E:\\somewhere\\file.txt" : "/somewhere/file.txt";
+      process.platform === "win32"
+        ? "E:\\somewhere\\file.txt"
+        : "/somewhere/file.txt";
     expect(resolvePath("", otherDrivePath)).toBe(resolve(otherDrivePath));
   });
 
@@ -65,7 +78,11 @@ describe("resolvePath symlink containment", () => {
   });
 
   const link = (target: string, path: string) =>
-    symlinkSync(target, path, process.platform === "win32" ? "junction" : undefined);
+    symlinkSync(
+      target,
+      path,
+      process.platform === "win32" ? "junction" : undefined,
+    );
 
   test("rejects a symlinked directory pointing outside the root", () => {
     link(outside, join(root, "escape"));
@@ -91,11 +108,15 @@ describe("resolvePath symlink containment", () => {
 
   test("accepts a symlink that stays within the root", () => {
     link(join(root, "inner"), join(root, "alias"));
-    expect(resolvePath(root, "alias/file.txt")).toBe(join(root, "alias", "file.txt"));
+    expect(resolvePath(root, "alias/file.txt")).toBe(
+      join(root, "alias", "file.txt"),
+    );
   });
 
   test("accepts a not-yet-existing path within the root", () => {
-    expect(resolvePath(root, "inner/new/file.txt")).toBe(join(root, "inner", "new", "file.txt"));
+    expect(resolvePath(root, "inner/new/file.txt")).toBe(
+      join(root, "inner", "new", "file.txt"),
+    );
   });
 
   test("accepts a root that is itself a symlink", () => {

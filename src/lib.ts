@@ -1,7 +1,11 @@
 import path from "node:path";
 import { FFIType, ptr } from "bun:ffi";
 import { PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
-import { getLibPath, loadLibrary, type LoadLibraryOptions } from "@flowscripter/bun-ffi-loader";
+import {
+  getLibPath,
+  loadLibrary,
+  type LoadLibraryOptions,
+} from "@flowscripter/bun-ffi-loader";
 import packageJson from "../package.json";
 
 const LIB_NAME = "flowscripter_io_plugin_filesystem_native";
@@ -43,19 +47,37 @@ export const { symbols: native } = await loadLibrary(
       args: [FFIType.u32, FFIType.ptr, FFIType.ptr, FFIType.ptr],
       returns: FFIType.i32,
     },
-    reader_submit_into: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
-    reader_try_complete: { args: [FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
+    reader_submit_into: {
+      args: [FFIType.u32, FFIType.ptr, FFIType.u64],
+      returns: FFIType.i32,
+    },
+    reader_try_complete: {
+      args: [FFIType.u32, FFIType.ptr],
+      returns: FFIType.i32,
+    },
     reader_close: { args: [FFIType.u32], returns: FFIType.void },
     buffer_free: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.void },
-    buffer_gc_deallocator: { args: [FFIType.ptr, FFIType.u64], returns: FFIType.void },
+    buffer_gc_deallocator: {
+      args: [FFIType.ptr, FFIType.u64],
+      returns: FFIType.void,
+    },
     writer_open: {
       args: [FFIType.ptr, FFIType.u64, FFIType.u64, FFIType.u64, FFIType.u32],
       returns: FFIType.u32,
     },
-    writer_try_acquire: { args: [FFIType.u32, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
-    writer_commit: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
+    writer_try_acquire: {
+      args: [FFIType.u32, FFIType.ptr, FFIType.ptr],
+      returns: FFIType.i32,
+    },
+    writer_commit: {
+      args: [FFIType.u32, FFIType.ptr, FFIType.u64],
+      returns: FFIType.i32,
+    },
     writer_release: { args: [FFIType.u32, FFIType.ptr], returns: FFIType.void },
-    writer_write: { args: [FFIType.u32, FFIType.ptr, FFIType.u64], returns: FFIType.i32 },
+    writer_write: {
+      args: [FFIType.u32, FFIType.ptr, FFIType.u64],
+      returns: FFIType.i32,
+    },
     writer_committed: { args: [FFIType.u32], returns: FFIType.u64_fast },
     writer_close: { args: [FFIType.u32], returns: FFIType.i32 },
     writer_abort: { args: [FFIType.u32], returns: FFIType.void },
@@ -86,9 +108,17 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 /** A UTF-8 encoded path, kept alive alongside its length. */
-export function encodePath(path: string): { bytes: Uint8Array; ptr: number; length: number } {
+export function encodePath(path: string): {
+  bytes: Uint8Array;
+  ptr: number;
+  length: number;
+} {
   const bytes = encoder.encode(path);
-  return { bytes, ptr: ptr(bytes.length === 0 ? new Uint8Array(1) : bytes), length: bytes.length };
+  return {
+    bytes,
+    ptr: ptr(bytes.length === 0 ? new Uint8Array(1) : bytes),
+    length: bytes.length,
+  };
 }
 
 /** The message of the last error reported by the native library. */

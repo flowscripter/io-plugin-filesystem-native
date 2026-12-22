@@ -3,7 +3,9 @@ import { nativeFilesystemSettablePropertySchema } from "../../src/schema/nativeF
 
 describe("nativeFilesystemSettablePropertySchema", () => {
   test("has no settable properties", () => {
-    expect(Object.keys(nativeFilesystemSettablePropertySchema.shape)).toEqual([]);
+    expect(Object.keys(nativeFilesystemSettablePropertySchema.shape)).toEqual(
+      [],
+    );
     expect(nativeFilesystemSettablePropertySchema.parse({})).toEqual({});
   });
 });

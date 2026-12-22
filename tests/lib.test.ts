@@ -26,11 +26,24 @@ describe("lib", () => {
   test("loads the package's own release build when present, else this version's installed copy", () => {
     const name = "flowscripter_io_plugin_filesystem_native";
     const libName = buildLocalLibName(name, suffix);
-    const releasePath = join(import.meta.dir, "..", "target", "release", libName);
+    const releasePath = join(
+      import.meta.dir,
+      "..",
+      "target",
+      "release",
+      libName,
+    );
     expect(libPath).toBe(
       existsSync(releasePath)
         ? releasePath
-        : join(homedir(), ".flowscripter", "lib", name, packageJson.version, libName),
+        : join(
+            homedir(),
+            ".flowscripter",
+            "lib",
+            name,
+            packageJson.version,
+            libName,
+          ),
     );
     expect(typeof native.reader_open).toBe("function");
   });
@@ -64,7 +77,15 @@ describe("lib", () => {
   test("lastError describes a failed open", () => {
     const path = encodePath("/nonexistent/native-test");
     expect(
-      native.reader_open(path.ptr as never, BigInt(path.length), 0n, READ_TO_END, 16n, 2n, 0),
+      native.reader_open(
+        path.ptr as never,
+        BigInt(path.length),
+        0n,
+        READ_TO_END,
+        16n,
+        2n,
+        0,
+      ),
     ).toBe(0);
     expect(lastError()).toContain("/nonexistent/native-test");
   });

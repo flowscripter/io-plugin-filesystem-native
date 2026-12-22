@@ -17,12 +17,19 @@ export function toFileProviderInputs(location: NativeFilesystemLocation): {
 } {
   const config = nativeFilesystemConfigSchema.parse({});
   if (location.filename !== undefined) {
-    return { config, target: { kind: "entry", key: join(location.path, location.filename) } };
+    return {
+      config,
+      target: { kind: "entry", key: join(location.path, location.filename) },
+    };
   }
   if (location.pattern !== undefined) {
     return {
       config,
-      target: { kind: "pattern", containerKey: location.path, pattern: location.pattern },
+      target: {
+        kind: "pattern",
+        containerKey: location.path,
+        pattern: location.pattern,
+      },
     };
   }
   return { config, target: { kind: "container", key: location.path } };

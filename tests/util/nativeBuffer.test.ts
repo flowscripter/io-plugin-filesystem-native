@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { PayloadKind } from "@flowscripter/pluggable-io-framework-api";
-import { createNativePayload, takeNativeBuffer } from "../../src/util/nativeBuffer.ts";
+import {
+  createNativePayload,
+  takeNativeBuffer,
+} from "../../src/util/nativeBuffer.ts";
 
 describe("nativeBuffer", () => {
   test("creates a host-domain native payload", () => {

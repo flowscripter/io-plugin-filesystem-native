@@ -38,7 +38,9 @@ export class WorkerWaker implements NativeWaker {
       return;
     }
     native.set_ready_callback(null);
-    this.#url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" }));
+    this.#url = URL.createObjectURL(
+      new Blob([WORKER_SOURCE], { type: "text/javascript" }),
+    );
     const worker = new Worker(this.#url);
     this.#worker = worker;
     let stopped!: () => void;
@@ -88,7 +90,9 @@ export class WorkerWaker implements NativeWaker {
 
   public async ready(handle: number): Promise<void> {
     const started = this.#started;
-    const waiting = new Promise<void>((resolve) => this.#pending.set(handle, resolve));
+    const waiting = new Promise<void>((resolve) =>
+      this.#pending.set(handle, resolve),
+    );
     await started;
     return waiting;
   }

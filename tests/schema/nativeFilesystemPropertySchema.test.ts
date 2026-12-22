@@ -3,8 +3,12 @@ import { nativeFilesystemPropertySchema } from "../../src/schema/nativeFilesyste
 
 describe("nativeFilesystemPropertySchema", () => {
   test("accepts an optional numeric mode", () => {
-    expect(nativeFilesystemPropertySchema.parse({ mode: 0o644 })).toEqual({ mode: 0o644 });
+    expect(nativeFilesystemPropertySchema.parse({ mode: 0o644 })).toEqual({
+      mode: 0o644,
+    });
     expect(nativeFilesystemPropertySchema.parse({})).toEqual({});
-    expect(nativeFilesystemPropertySchema.safeParse({ mode: "rw" }).success).toBe(false);
+    expect(
+      nativeFilesystemPropertySchema.safeParse({ mode: "rw" }).success,
+    ).toBe(false);
   });
 });

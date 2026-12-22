@@ -46,7 +46,9 @@ export class NativeFilesystemIOProvider implements IOProvider<PayloadKind.Native
    */
   public async delete(path: string): Promise<void> {
     const encoded = encodePath(resolvePath(this.rootPath, path));
-    if (native.file_delete(encoded.ptr as never, BigInt(encoded.length)) !== OK) {
+    if (
+      native.file_delete(encoded.ptr as never, BigInt(encoded.length)) !== OK
+    ) {
       throw lastOpenError();
     }
   }
@@ -59,7 +61,10 @@ export class NativeFilesystemIOProvider implements IOProvider<PayloadKind.Native
     );
   }
 
-  public async getWritableStream(path: string, opts?: { resume?: ResumeToken }) {
+  public async getWritableStream(
+    path: string,
+    opts?: { resume?: ResumeToken },
+  ) {
     return createNativeWritableHandle(
       resolvePath(this.rootPath, path),
       this.config,

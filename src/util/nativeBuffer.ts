@@ -1,4 +1,7 @@
-import { PayloadKind, type NativePayload } from "@flowscripter/pluggable-io-framework-api";
+import {
+  PayloadKind,
+  type NativePayload,
+} from "@flowscripter/pluggable-io-framework-api";
 import { native } from "../lib.ts";
 
 interface Ownership {
@@ -13,7 +16,11 @@ const ownerships = new WeakMap<NativePayload, Ownership>();
  * Wraps a buffer allocated by the native library in a host-domain payload
  * whose `release()` returns it to the allocator exactly once.
  */
-export function createNativePayload(ptr: number, length: number, capacity: number): NativePayload {
+export function createNativePayload(
+  ptr: number,
+  length: number,
+  capacity: number,
+): NativePayload {
   const ownership: Ownership = { ptr, capacity, owned: true };
   const payload: NativePayload = {
     kind: PayloadKind.Native,

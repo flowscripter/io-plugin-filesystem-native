@@ -139,7 +139,9 @@ export function createNativeReadableHandle(
   fullPath: string,
   config: NativeFilesystemConfig,
   waker: NativeWaker,
-): StreamHandle<PayloadKind.Native> & RangeReadable<PayloadKind.Native> & FillReadable {
+): StreamHandle<PayloadKind.Native> &
+  RangeReadable<PayloadKind.Native> &
+  FillReadable {
   let fillReader: OpenReader | undefined;
   const closeFill = () => {
     fillReader?.close();
@@ -148,7 +150,11 @@ export function createNativeReadableHandle(
   return {
     kind: PayloadKind.Native,
     domains: ["host"],
-    stream: itemStream(() => openReader(fullPath, 0, READ_TO_END, config, waker), waker, closeFill),
+    stream: itemStream(
+      () => openReader(fullPath, 0, READ_TO_END, config, waker),
+      waker,
+      closeFill,
+    ),
     async readRange(start: number, end: number) {
       if (end <= start) {
         return new ReadableStream({
@@ -158,7 +164,8 @@ export function createNativeReadableHandle(
         });
       }
       return itemStream(
-        () => openReader(fullPath, start, BigInt(Math.floor(end)), config, waker),
+        () =>
+          openReader(fullPath, start, BigInt(Math.floor(end)), config, waker),
         waker,
       );
     },
@@ -166,7 +173,13 @@ export function createNativeReadableHandle(
       fillReader ??= openReader(fullPath, 0, READ_TO_END, config, waker, true);
       const { id } = fillReader;
       try {
-        if (native.reader_submit_into(id, lease.ptr as never, BigInt(lease.length)) !== OK) {
+        if (
+          native.reader_submit_into(
+            id,
+            lease.ptr as never,
+            BigInt(lease.length),
+          ) !== OK
+        ) {
           throw new Error(lastError());
         }
         for (;;) {

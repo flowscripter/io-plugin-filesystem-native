@@ -10,7 +10,10 @@ export function sampleBytes(length: number): Uint8Array<ArrayBuffer> {
   return data;
 }
 
-export async function createTempDir(): Promise<{ dir: string; cleanup(): Promise<void> }> {
+export async function createTempDir(): Promise<{
+  dir: string;
+  cleanup(): Promise<void>;
+}> {
   const dir = await mkdtemp(join(tmpdir(), "native-fs-test-"));
   return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
 }

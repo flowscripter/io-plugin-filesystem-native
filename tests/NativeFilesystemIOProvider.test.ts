@@ -4,19 +4,30 @@ import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { copy } from "@flowscripter/pluggable-io-framework";
 import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
-import { type Item, PayloadKind, PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
+import {
+  type Item,
+  PayloadKind,
+  PermanentIOError,
+} from "@flowscripter/pluggable-io-framework-api";
 import { NativeFilesystemIOProvider } from "../src/NativeFilesystemIOProvider.ts";
 import { nativeFilesystemConfigSchema } from "../src/schema/nativeFilesystemConfigSchema.ts";
 import { nativeToJsPayloadConverter } from "../src/nativePayloadConverter.ts";
 import { createTempDir, sampleBytes } from "./fixtures/files.ts";
 
 const context = {
-  resolver: { createProviderForLocation: () => Promise.reject(new Error("unused")) },
+  resolver: {
+    createProviderForLocation: () => Promise.reject(new Error("unused")),
+  },
 };
 
-async function readFirstItem(provider: NativeFilesystemIOProvider, path: string): Promise<void> {
+async function readFirstItem(
+  provider: NativeFilesystemIOProvider,
+  path: string,
+): Promise<void> {
   const handle = await provider.getReadableStream(path);
-  const reader = (handle.stream as ReadableStream<Item<PayloadKind.Native>>).getReader();
+  const reader = (
+    handle.stream as ReadableStream<Item<PayloadKind.Native>>
+  ).getReader();
   const { value } = await reader.read();
   value?.payload.release();
   await reader.cancel();
@@ -37,29 +48,41 @@ describe("NativeFilesystemIOProvider", () => {
   });
 
   test("reports properties and joins keys", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     expect(provider.kind).toBe(PayloadKind.Native);
-    expect((await provider.getProperties(join(dir, "source.bin"))).size).toBe(data.length);
+    expect((await provider.getProperties(join(dir, "source.bin"))).size).toBe(
+      data.length,
+    );
     expect((await provider.getProperties(dir)).isContainer).toBe(true);
     expect(provider.joinKey("/a", "b")).toBe(join("/a", "b"));
     await provider[Symbol.asyncDispose]();
   });
 
   test("delete removes a file and a following read fails as not found", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "to-delete.bin");
     await writeFile(path, sampleBytes(1024));
     await provider.delete(path);
     expect(existsSync(path)).toBe(false);
-    const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
+    const readError = await readFirstItem(provider, path).catch(
+      (error: unknown) => error,
+    );
     expect(readError).toBeInstanceOf(PermanentIOError);
     expect((readError as Error).message).toContain(path);
   });
 
   test("read of a missing file fails with PermanentIOError caused by the native error", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "missing-read.bin");
-    const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
+    const readError = await readFirstItem(provider, path).catch(
+      (error: unknown) => error,
+    );
     expect(readError).toBeInstanceOf(PermanentIOError);
     const cause = (readError as Error).cause;
     expect(cause).toBeInstanceOf(Error);
@@ -69,8 +92,12 @@ describe("NativeFilesystemIOProvider", () => {
   });
 
   test("range read and readInto of a missing file fail with PermanentIOError", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
-    const handle = await provider.getReadableStream(join(dir, "missing-range.bin"));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
+    const handle = await provider.getReadableStream(
+      join(dir, "missing-range.bin"),
+    );
     const range = await handle.readRange(0, 16);
     const rangeError = await range
       .getReader()
@@ -78,15 +105,23 @@ describe("NativeFilesystemIOProvider", () => {
       .catch((error: unknown) => error);
     expect(rangeError).toBeInstanceOf(PermanentIOError);
     const lease = { ptr: 0, length: 0 } as never;
-    const fillError = await handle.readInto(lease).catch((error: unknown) => error);
+    const fillError = await handle
+      .readInto(lease)
+      .catch((error: unknown) => error);
     expect(fillError).toBeInstanceOf(PermanentIOError);
   });
 
   test("delete of a missing file fails with PermanentIOError, the same error as a read", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "missing.bin");
-    const readError = await readFirstItem(provider, path).catch((error: unknown) => error);
-    const deleteError = await provider.delete(path).catch((error: unknown) => error);
+    const readError = await readFirstItem(provider, path).catch(
+      (error: unknown) => error,
+    );
+    const deleteError = await provider
+      .delete(path)
+      .catch((error: unknown) => error);
     expect(deleteError).toBeInstanceOf(PermanentIOError);
     expect((deleteError as Error).cause).toBeInstanceOf(Error);
     expect((deleteError as Error).cause).not.toBeInstanceOf(PermanentIOError);
@@ -95,26 +130,38 @@ describe("NativeFilesystemIOProvider", () => {
   });
 
   test("getProperties of a missing path fails with PermanentIOError caused by the stat error", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const error = await provider
       .getProperties(join(dir, "missing-props.bin"))
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(PermanentIOError);
-    expect(((error as Error).cause as NodeJS.ErrnoException).code).toBe("ENOENT");
+    expect(((error as Error).cause as NodeJS.ErrnoException).code).toBe(
+      "ENOENT",
+    );
   });
 
   test("other open and delete errors are not PermanentIOError", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
-    const readError = await readFirstItem(provider, dir).catch((error: unknown) => error);
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
+    const readError = await readFirstItem(provider, dir).catch(
+      (error: unknown) => error,
+    );
     expect(readError).toBeInstanceOf(Error);
     expect(readError).not.toBeInstanceOf(PermanentIOError);
-    const deleteError = await provider.delete(dir).catch((error: unknown) => error);
+    const deleteError = await provider
+      .delete(dir)
+      .catch((error: unknown) => error);
     expect(deleteError).toBeInstanceOf(Error);
     expect(deleteError).not.toBeInstanceOf(PermanentIOError);
   });
 
   test("getNativeLocator returns the absolute path of an existing entry for reading", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "source.bin");
     const locator = await provider.getNativeLocator(path);
     expect(locator).toBe(path);
@@ -122,14 +169,18 @@ describe("NativeFilesystemIOProvider", () => {
   });
 
   test("getNativeLocator for reading creates nothing", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "locator-read", "missing.bin");
     expect(await provider.getNativeLocator(path)).toBe(path);
     expect(existsSync(join(dir, "locator-read"))).toBe(false);
   });
 
   test("getNativeLocator with write creates the parent directory and returns a writable path", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "locator-write", "sub", "out.bin");
     const locator = await provider.getNativeLocator(path, { write: true });
     expect(locator).toBe(path);
@@ -139,9 +190,14 @@ describe("NativeFilesystemIOProvider", () => {
   });
 
   test("getNativeLocator resolves relative paths and parent segments like the other methods", async () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const path = join(dir, "source.bin");
-    for (const key of [relative(process.cwd(), path), `${dir}/sub/../source.bin`]) {
+    for (const key of [
+      relative(process.cwd(), path),
+      `${dir}/sub/../source.bin`,
+    ]) {
       expect(await provider.getNativeLocator(key)).toBe(path);
       expect((await provider.getProperties(key)).size).toBe(data.length);
     }
@@ -170,7 +226,9 @@ describe("NativeFilesystemIOProvider", () => {
 
     test("resolves relative and absolute paths within the root in every method", async () => {
       const path = join(root, "sub", "a.bin");
-      expect(await provider.getNativeLocator("sub/a.bin", { write: true })).toBe(path);
+      expect(
+        await provider.getNativeLocator("sub/a.bin", { write: true }),
+      ).toBe(path);
       const source = await new NativeFilesystemIOProvider(
         nativeFilesystemConfigSchema.parse({}),
       ).getReadableStream(join(dir, "source.bin"));
@@ -180,7 +238,9 @@ describe("NativeFilesystemIOProvider", () => {
       );
       expect(new Uint8Array(await readFile(path))).toEqual(data);
       expect(await provider.getNativeLocator(path)).toBe(path);
-      expect((await provider.getProperties("sub/a.bin")).size).toBe(data.length);
+      expect((await provider.getProperties("sub/a.bin")).size).toBe(
+        data.length,
+      );
       await readFirstItem(provider, "sub/a.bin");
       await provider.delete("sub/a.bin");
       expect(existsSync(path)).toBe(false);
@@ -208,15 +268,17 @@ describe("NativeFilesystemIOProvider", () => {
     }
 
     test("a rejected write locator creates no directory outside the root", async () => {
-      await expect(provider.getNativeLocator("../new/out.bin", { write: true })).rejects.toThrow(
-        /outside provider root/,
-      );
+      await expect(
+        provider.getNativeLocator("../new/out.bin", { write: true }),
+      ).rejects.toThrow(/outside provider root/);
       expect(existsSync(join(dir, "new"))).toBe(false);
     });
   });
 
   test("does not implement listing, setting properties or multipart", () => {
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const optional = provider as unknown as Record<string, unknown>;
     for (const name of [
       "list",
@@ -243,7 +305,9 @@ describe("NativeFilesystemIOProvider", () => {
       );
       expect(result.bytes).toBe(data.length);
       expect(result.path).toContain("lease");
-      expect(new Uint8Array(await readFile(join(dir, `lease-${waker}.bin`)))).toEqual(data);
+      expect(
+        new Uint8Array(await readFile(join(dir, `lease-${waker}.bin`))),
+      ).toEqual(data);
     });
 
     test(`copies native to native by pushing items (waker ${waker})`, async () => {
@@ -251,11 +315,15 @@ describe("NativeFilesystemIOProvider", () => {
         nativeFilesystemConfigSchema.parse({ chunkSize: 65536, waker }),
       );
       const source = await provider.getReadableStream(join(dir, "source.bin"));
-      const sink = await provider.getWritableStream(join(dir, `push-${waker}.bin`));
+      const sink = await provider.getWritableStream(
+        join(dir, `push-${waker}.bin`),
+      );
       await (source.stream as ReadableStream<Item<PayloadKind.Native>>).pipeTo(
         sink.stream as WritableStream<Item<PayloadKind.Native>>,
       );
-      expect(new Uint8Array(await readFile(join(dir, `push-${waker}.bin`)))).toEqual(data);
+      expect(
+        new Uint8Array(await readFile(join(dir, `push-${waker}.bin`))),
+      ).toEqual(data);
     });
   }
 
@@ -264,7 +332,9 @@ describe("NativeFilesystemIOProvider", () => {
       nativeFilesystemConfigSchema.parse({ chunkSize: 65536 }),
     );
     const source = await provider.getReadableStream(join(dir, "source.bin"));
-    const reader = (source.stream as ReadableStream<Item<PayloadKind.Native>>).getReader();
+    const reader = (
+      source.stream as ReadableStream<Item<PayloadKind.Native>>
+    ).getReader();
     const first = await reader.read();
     first.value?.payload.release();
     const pending = reader.read();
@@ -277,7 +347,9 @@ describe("NativeFilesystemIOProvider", () => {
   });
 
   test("copies native to js with the converter", async () => {
-    const native = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const native = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     const js = await filesystemIOProviderFactory.createProvider(
       filesystemIOProviderFactory.configSchema.parse({}),
       context,
@@ -290,13 +362,17 @@ describe("NativeFilesystemIOProvider", () => {
       { directTransfer: false, converter: nativeToJsPayloadConverter },
     );
     expect(result.bytes).toBe(data.length);
-    expect(new Uint8Array(await readFile(join(dir, "native-to-js.bin")))).toEqual(data);
+    expect(
+      new Uint8Array(await readFile(join(dir, "native-to-js.bin"))),
+    ).toEqual(data);
   });
 
   test("keeps the event loop responsive during a large copy", async () => {
     const big = join(dir, "big.bin");
     await writeFile(big, new Uint8Array(128 * 1024 * 1024));
-    const provider = new NativeFilesystemIOProvider(nativeFilesystemConfigSchema.parse({}));
+    const provider = new NativeFilesystemIOProvider(
+      nativeFilesystemConfigSchema.parse({}),
+    );
     let ticks = 0;
     const timer = setInterval(() => (ticks += 1), 5);
     const started = performance.now();
