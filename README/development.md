@@ -26,11 +26,17 @@ declarations (Bun itself loads `index.ts` through the `bun` export condition):
 
 Format:
 
-`cargo fmt && bunx oxfmt`
+`bun fmt && cargo fmt`
 
-Lint:
+Format check:
 
-`bunx oxlint index.ts src/ tests/ bench/`
+`bun fmt --check && cargo fmt -- --check`
+
+Lint (warnings fail the check):
+
+`bun lint --max-warnings=0 index.ts src/ tests/ bench/`
+
+Formatting and linting use Bun's built-in `bun fmt` and `bun lint` with their default style and rules. Lint warnings fail the check, as they do in CI.
 
 Generate HTML API documentation:
 
