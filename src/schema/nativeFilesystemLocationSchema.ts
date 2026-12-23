@@ -13,8 +13,14 @@ export const nativeFilesystemLocationSchema = z
     filename: z.string().optional(),
     pattern: z.string().optional(),
   })
-  .refine((location) => location.filename === undefined || location.pattern === undefined, {
-    message: "filename and pattern are mutually exclusive",
-  });
+  .refine(
+    (location) =>
+      location.filename === undefined || location.pattern === undefined,
+    {
+      message: "filename and pattern are mutually exclusive",
+    },
+  );
 
-export type NativeFilesystemLocation = z.infer<typeof nativeFilesystemLocationSchema>;
+export type NativeFilesystemLocation = z.infer<
+  typeof nativeFilesystemLocationSchema
+>;

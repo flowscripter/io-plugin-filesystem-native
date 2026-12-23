@@ -12,7 +12,10 @@ import { createNativeWritableHandle } from "../../src/stream/createNativeWritabl
 import { getNativeWaker } from "../../src/waker/getNativeWaker.ts";
 import { createTempDir, sampleBytes } from "../fixtures/files.ts";
 
-function hostItem(data: Uint8Array, onRelease: () => void): Item<PayloadKind.Native> {
+function hostItem(
+  data: Uint8Array,
+  onRelease: () => void,
+): Item<PayloadKind.Native> {
   return {
     payload: {
       kind: PayloadKind.Native,
@@ -42,14 +45,25 @@ describe("createNativeWritableHandle", () => {
     describe(`waker ${waker}`, () => {
       test("writes pushed items, releases each, and creates parent directories", async () => {
         const path = join(dir, waker, "nested", "pushed.bin");
-        const handle = await createNativeWritableHandle(path, config, getNativeWaker(waker));
+        const handle = await createNativeWritableHandle(
+          path,
+          config,
+          getNativeWaker(waker),
+        );
         expect(handle.kind).toBe(PayloadKind.Native);
         expect(handle.startOffset).toBe(0);
         const data = sampleBytes(50_000);
         let released = 0;
-        const writer = (handle.stream as WritableStream<Item<PayloadKind.Native>>).getWriter();
+        const writer = (
+          handle.stream as WritableStream<Item<PayloadKind.Native>>
+        ).getWriter();
         for (let offset = 0; offset < data.length; offset += 700) {
-          await writer.write(hostItem(data.subarray(offset, offset + 700), () => (released += 1)));
+          await writer.write(
+            hostItem(
+              data.subarray(offset, offset + 700),
+              () => (released += 1),
+            ),
+          );
         }
         await writer.close();
         expect(released).toBe(Math.ceil(data.length / 700));
@@ -59,7 +73,11 @@ describe("createNativeWritableHandle", () => {
 
       test("acquire, fill and commit leases", async () => {
         const path = join(dir, `${waker}-lease.bin`);
-        const handle = await createNativeWritableHandle(path, config, getNativeWaker(waker));
+        const handle = await createNativeWritableHandle(
+          path,
+          config,
+          getNativeWaker(waker),
+        );
         expect(isBufferProvider(handle)).toBe(true);
         expect(handle.domain).toBe("host");
         expect(handle.maxOutstanding).toBe(2);
@@ -68,7 +86,9 @@ describe("createNativeWritableHandle", () => {
           const lease = await handle.acquire();
           expect(lease.length).toBe(1024);
           const chunk = data.subarray(offset, offset + 1024);
-          new Uint8Array(toArrayBuffer(lease.ptr as never, 0, lease.length)).set(chunk);
+          new Uint8Array(
+            toArrayBuffer(lease.ptr as never, 0, lease.length),
+          ).set(chunk);
           await lease.commit(chunk.length);
           lease.release();
         }
@@ -110,12 +130,19 @@ describe("createNativeWritableHandle", () => {
         const path = join(dir, `${waker}-resume.bin`);
         const data = sampleBytes(6000);
         await writeFile(path, data.subarray(0, 2500));
-        const handle = await createNativeWritableHandle(path, config, getNativeWaker(waker), {
-          offset: 2500,
-        });
+        const handle = await createNativeWritableHandle(
+          path,
+          config,
+          getNativeWaker(waker),
+          {
+            offset: 2500,
+          },
+        );
         expect(handle.startOffset).toBe(2500);
         expect(isResumableWritable(handle)).toBe(true);
-        const writer = (handle.stream as WritableStream<Item<PayloadKind.Native>>).getWriter();
+        const writer = (
+          handle.stream as WritableStream<Item<PayloadKind.Native>>
+        ).getWriter();
         const rest = data.subarray(2500);
         await writer.write(hostItem(rest, () => {}));
         await writer.close();
@@ -140,7 +167,9 @@ describe("createNativeWritableHandle", () => {
           config,
           getNativeWaker(waker),
         );
-        const writer = (handle.stream as WritableStream<Item<PayloadKind.Native>>).getWriter();
+        const writer = (
+          handle.stream as WritableStream<Item<PayloadKind.Native>>
+        ).getWriter();
         await writer.write(hostItem(sampleBytes(100), () => {}));
         await writer.abort();
         expect(handle.resumeToken()?.offset).toBeLessThanOrEqual(100);
@@ -152,10 +181,14 @@ describe("createNativeWritableHandle", () => {
           config,
           getNativeWaker(waker),
         );
-        const writer = (handle.stream as WritableStream<Item<PayloadKind.Native>>).getWriter();
+        const writer = (
+          handle.stream as WritableStream<Item<PayloadKind.Native>>
+        ).getWriter();
         const releases = Array.from({ length: 5 }, () => 0);
         const writes = releases.map((_, index) =>
-          writer.write(hostItem(sampleBytes(100), () => (releases[index] += 1))).catch(() => {}),
+          writer
+            .write(hostItem(sampleBytes(100), () => (releases[index] += 1)))
+            .catch(() => {}),
         );
         await writer.abort();
         await Promise.all(writes);

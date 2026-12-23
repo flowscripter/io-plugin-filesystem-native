@@ -23,7 +23,9 @@ const toArrayBufferWithDeallocator = toArrayBuffer as unknown as (
   deallocator: number,
 ) => ArrayBuffer;
 
-const gcDeallocator = (native.buffer_gc_deallocator as unknown as { ptr: number }).ptr;
+const gcDeallocator = (
+  native.buffer_gc_deallocator as unknown as { ptr: number }
+).ptr;
 
 export const nativeToJsPayloadConverter: PayloadConverter = {
   from: { kind: PayloadKind.Native, domain: "host" },
@@ -44,10 +46,15 @@ export const nativeToJsPayloadConverter: PayloadConverter = {
         ),
       );
     } else {
-      data = new Uint8Array(toArrayBuffer(payload.ptr as never, 0, payload.length)).slice();
+      data = new Uint8Array(
+        toArrayBuffer(payload.ptr as never, 0, payload.length),
+      ).slice();
       payload.release();
     }
-    return { attributes: item.attributes, payload: { kind: PayloadKind.Js, data } };
+    return {
+      attributes: item.attributes,
+      payload: { kind: PayloadKind.Js, data },
+    };
   },
 };
 

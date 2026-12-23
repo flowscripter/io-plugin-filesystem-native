@@ -18,4 +18,6 @@ export const nativeFilesystemConfigSchema = z.object({
   rootPath: z.string().optional(),
 });
 
-export type NativeFilesystemConfig = z.infer<typeof nativeFilesystemConfigSchema>;
+export type NativeFilesystemConfig = z.infer<
+  typeof nativeFilesystemConfigSchema
+>;

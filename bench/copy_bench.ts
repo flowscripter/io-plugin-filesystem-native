@@ -3,7 +3,10 @@ import { mkdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
 import { copy } from "@flowscripter/pluggable-io-framework";
-import type { IOProvider, PayloadConverter } from "@flowscripter/pluggable-io-framework-api";
+import type {
+  IOProvider,
+  PayloadConverter,
+} from "@flowscripter/pluggable-io-framework-api";
 import { nativeFilesystemIOProviderFactory } from "../src/NativeFilesystemIOProviderFactory.ts";
 import {
   jsToNativePayloadConverter,
@@ -13,10 +16,14 @@ import { getNativeWaker, type WakerKind } from "../src/waker/getNativeWaker.ts";
 
 const MIB = 1024 * 1024;
 const RUNS = 5;
-const SIZES_MIB = (process.env.BENCH_SIZES_MIB ?? "64,1024").split(",").map(Number);
+const SIZES_MIB = (process.env.BENCH_SIZES_MIB ?? "64,1024")
+  .split(",")
+  .map(Number);
 const CHUNK_SIZES = [64 * 1024, MIB];
 const context = {
-  resolver: { createProviderForLocation: () => Promise.reject(new Error("unused")) },
+  resolver: {
+    createProviderForLocation: () => Promise.reject(new Error("unused")),
+  },
 };
 
 interface BenchCase {
@@ -32,7 +39,13 @@ interface BenchCase {
 }
 
 const CASES: BenchCase[] = [
-  { name: "A", description: "file/js -> file/js", source: "js", dest: "js", chunked: false },
+  {
+    name: "A",
+    description: "file/js -> file/js",
+    source: "js",
+    dest: "js",
+    chunked: false,
+  },
   {
     name: "B",
     description: "file/native -> file/native",
@@ -161,7 +174,9 @@ function streamOnly(inner: IOProvider): IOProvider {
 }
 
 async function main(): Promise<void> {
-  const base = existsSync("/dev/shm") ? "/dev/shm" : (process.env.TMPDIR ?? "/tmp");
+  const base = existsSync("/dev/shm")
+    ? "/dev/shm"
+    : (process.env.TMPDIR ?? "/tmp");
   const dir = join(base, `native-fs-bench-${process.pid}`);
   await mkdir(dir, { recursive: true });
   console.log(`directory: ${dir}`);
@@ -179,9 +194,17 @@ async function main(): Promise<void> {
         const chunkSizes = benchCase.chunked ? CHUNK_SIZES : [0];
         for (const chunkSize of chunkSizes) {
           const waker = benchCase.waker ?? "callback";
-          let sourceProvider = await provider(benchCase.source, chunkSize, waker);
+          let sourceProvider = await provider(
+            benchCase.source,
+            chunkSize,
+            waker,
+          );
           let destProvider = await provider(benchCase.dest, chunkSize, waker);
-          if (benchCase.source === "native" && benchCase.dest === "native" && !benchCase.lease) {
+          if (
+            benchCase.source === "native" &&
+            benchCase.dest === "native" &&
+            !benchCase.lease
+          ) {
             sourceProvider = streamOnly(sourceProvider);
             destProvider = streamOnly(destProvider);
           }
@@ -221,7 +244,10 @@ async function main(): Promise<void> {
             items = result.items;
             averagePayload = result.items > 0 ? result.bytes / result.items : 0;
             wakes = runWakes;
-            if ((await stat(dest)).size !== sizeMib * MIB || (await sha256(dest)) !== expected) {
+            if (
+              (await stat(dest)).size !== sizeMib * MIB ||
+              (await sha256(dest)) !== expected
+            ) {
               throw new Error(
                 `Destination mismatch for case ${benchCase.name} (${benchCase.description})`,
               );

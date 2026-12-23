@@ -10,21 +10,35 @@ import { z } from "zod";
 
 export const memoryStore = new Map<string, Uint8Array>();
 
-const factory: IOProviderFactory<Record<string, never>, PayloadKind.Js, { path: string }> = {
+const factory: IOProviderFactory<
+  Record<string, never>,
+  PayloadKind.Js,
+  { path: string }
+> = {
   protocol: "mem",
   kind: PayloadKind.Js,
   configSchema: z.object({}),
   locationSchema: z.object({ path: z.string() }),
   propertySchema: z.object({}),
   settablePropertySchema: z.object({}),
-  parseLocationString: (location) => ({ path: location.replace(/^mem:\/*/, "") }),
-  toProviderInputs: (location) => ({ config: {}, target: { kind: "entry", key: location.path } }),
+  parseLocationString: (location) => ({
+    path: location.replace(/^mem:\/*/, ""),
+  }),
+  toProviderInputs: (location) => ({
+    config: {},
+    target: { kind: "entry", key: location.path },
+  }),
   async createProvider(): Promise<IOProvider<PayloadKind.Js>> {
     return {
       kind: PayloadKind.Js,
       async [Symbol.asyncDispose]() {},
       async getProperties() {
-        return { size: 0, lastModified: new Date(0), isContainer: false, properties: {} };
+        return {
+          size: 0,
+          lastModified: new Date(0),
+          isContainer: false,
+          properties: {},
+        };
       },
       async getReadableStream() {
         throw new Error("not readable");

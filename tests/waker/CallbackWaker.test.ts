@@ -27,9 +27,13 @@ describe("CallbackWaker", () => {
         waker,
       );
       const items = await readAll(
-        handle.stream as ReadableStream<{ payload: { length: number; release(): void } }>,
+        handle.stream as ReadableStream<{
+          payload: { length: number; release(): void };
+        }>,
       );
-      expect(items.reduce((sum, item) => sum + item.payload.length, 0)).toBe(300_000);
+      expect(items.reduce((sum, item) => sum + item.payload.length, 0)).toBe(
+        300_000,
+      );
       for (const item of items) {
         item.payload.release();
       }

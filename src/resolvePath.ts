@@ -23,10 +23,14 @@ export function resolvePath(rootPath: string, relativePath: string): string {
   const resolvedRoot = resolve(rootPath);
   const resolvedPath = resolve(resolvedRoot, relativePath);
   if (!isWithin(resolvedRoot, resolvedPath)) {
-    throw new Error(`Path "${relativePath}" resolves outside provider root "${rootPath}"`);
+    throw new Error(
+      `Path "${relativePath}" resolves outside provider root "${rootPath}"`,
+    );
   }
   if (!isWithin(realpathOrSelf(resolvedRoot), realPathOf(resolvedPath))) {
-    throw new Error(`Path "${relativePath}" resolves outside provider root "${rootPath}"`);
+    throw new Error(
+      `Path "${relativePath}" resolves outside provider root "${rootPath}"`,
+    );
   }
   return resolvedPath;
 }
@@ -72,5 +76,7 @@ function realPathOf(path: string): string {
     return path;
   }
   const realParent = realPathOf(parent);
-  return realParent === "" ? "" : join(realParent, path.slice(parent.length + 1));
+  return realParent === ""
+    ? ""
+    : join(realParent, path.slice(parent.length + 1));
 }
