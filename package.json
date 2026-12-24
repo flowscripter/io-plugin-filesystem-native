@@ -47,14 +47,14 @@
     "bench": "bun run bench/copy_bench.ts"
   },
   "dependencies": {
-    "@flowscripter/bun-ffi-loader": "^1.4.2",
+    "@flowscripter/bun-ffi-loader": "^1.4.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@flowscripter/dynamic-plugin-framework": "^2.4.0",
-    "@flowscripter/io-plugin-filesystem": "2.2.2",
-    "@flowscripter/pluggable-io-framework": "^2.2.4",
-    "@flowscripter/pluggable-io-framework-api": "^3.2.1",
+    "@flowscripter/dynamic-plugin-framework": "^2.7.0",
+    "@flowscripter/io-plugin-filesystem": "2.2.3",
+    "@flowscripter/pluggable-io-framework": "^2.3.0",
+    "@flowscripter/pluggable-io-framework-api": "^3.3.0",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12"
   },
