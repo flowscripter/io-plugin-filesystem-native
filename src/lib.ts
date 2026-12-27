@@ -11,8 +11,10 @@ import packageJson from "../package.json";
 const LIB_NAME = "flowscripter_io_plugin_filesystem_native";
 
 /**
- * The package's own release build is used before the installed or downloaded copy. The installed
- * and downloaded copies are verified against the release's `.shasum`. `moduleDir` lets the loader
+ * The package's own release build is used before the installed or downloaded copy. A download is
+ * installed only if its Sigstore provenance bundle (`<asset>.sigstore.json`) verifies, was signed
+ * by the org's shared `release-bun-rust-library.yml` workflow for this repository, and attests the
+ * library's sha256 digest. The installed copy is checked against that stored digest. `moduleDir` lets the loader
  * install the library into `<root>/lib` when this package is installed under
  * `<root>/plugins/node_modules/`, and into `~/.flowscripter/lib` otherwise, in a
  * `<LIB_NAME>/<version>/` folder for this package version. An installed copy's `version()` must
@@ -22,7 +24,11 @@ export const loaderOptions: LoadLibraryOptions = {
   baseUri: packageJson.ffiLibBaseUri,
   releaseDir: path.join(import.meta.dir, "..", "target", "release"),
   moduleDir: import.meta.dir,
-  verifySha256: true,
+  verifyProvenance: {
+    repository: "flowscripter/io-plugin-filesystem-native",
+    workflow:
+      "flowscripter/.github/.github/workflows/release-bun-rust-library.yml",
+  },
   version: packageJson.version,
 };
 

@@ -5,7 +5,7 @@
     "": {
       "name": "@flowscripter/io-plugin-filesystem-native",
       "dependencies": {
-        "@flowscripter/bun-ffi-loader": "^1.4.3",
+        "@flowscripter/bun-ffi-loader": "^1.5.0",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -24,7 +24,7 @@
     },
   },
   "packages": {
-    "@flowscripter/bun-ffi-loader": ["@flowscripter/bun-ffi-loader@1.4.3", "", { "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-PCQQu4mJRuwI5697vI8LRezLsIOca+AxvHmbhnrV6fWYSTnROWK34Ee/qjEiBJSAlVifkdj9+sqiOQKnTNEWwg=="],
+    "@flowscripter/bun-ffi-loader": ["@flowscripter/bun-ffi-loader@1.5.0", "", { "dependencies": { "@sigstore/bundle": "^5.0.1", "@sigstore/protobuf-specs": "^0.5.2", "@sigstore/verify": "^4.1.5" }, "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-Lms5SduBF9Ze+4yRtQXVLsqITj4MEgsTlmkRvnzXtw1jNRI3FFyeVmVqMvPv0cqOhllav2aJenEpgumHwgIcpg=="],
 
     "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.7.0", "", { "dependencies": { "@sigstore/bundle": "^5.0.1", "@sigstore/core": "^4.0.2", "@sigstore/protobuf-specs": "^0.5.2", "@sigstore/verify": "^4.1.5", "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-7qkH2CahY2kU5+7erwpz+YESckpaShhIi14zON08thvhqOympbe6epZ7iB5cQmUeeIK0TZkTrj5SgPLN4tbQcw=="],
 
