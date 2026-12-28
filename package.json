@@ -1,6 +1,6 @@
 {
   "name": "@flowscripter/io-plugin-filesystem-native",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "description": "Native (Rust) local filesystem source/sink plugin for pluggable-io-framework",
   "keywords": [
     "bun",
@@ -51,9 +51,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@flowscripter/dynamic-plugin-framework": "^2.7.0",
+    "@flowscripter/dynamic-plugin-framework": "^2.8.0",
     "@flowscripter/io-plugin-filesystem": "2.2.3",
-    "@flowscripter/pluggable-io-framework": "^2.3.0",
+    "@flowscripter/pluggable-io-framework": "^2.3.1",
     "@flowscripter/pluggable-io-framework-api": "^3.3.0",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12"
@@ -63,7 +63,7 @@
     "@flowscripter/pluggable-io-framework-api": "^3.1.18",
     "typescript": "^7.1.2"
   },
-  "ffiLibBaseUri": "https://github.com/flowscripter/io-plugin-filesystem-native/releases/download/v1.5.4",
+  "ffiLibBaseUri": "https://github.com/flowscripter/io-plugin-filesystem-native/releases/download/v1.5.5",
   "pluggable-io-framework": {
     "extensionPoints": [
       "@flowscripter/pluggable-io-framework/provider-factory",
