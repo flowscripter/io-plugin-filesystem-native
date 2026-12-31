@@ -40,8 +40,9 @@
   path, so a native tool (ffprobe, mediainfo, exiftool, ...) can open the file
   itself. See [Behaviour](./README/behaviour.md#native-locators).
 - The native library for the platform is downloaded from the release on
-  first use and verified against the sha256 digest published with it before
-  it is installed. When the plugin is installed under
+  first use and installed only after its Sigstore provenance bundle is
+  verified: it must be signed by this repository's release workflow and attest
+  the library's sha256 digest. When the plugin is installed under
   `<root>/plugins/node_modules/` (as `flowscripter-io-cli plugin:add` does,
   into `~/.flowscripter-io-cli/plugins/node_modules`), the library goes to
   `<root>/lib` (`~/.flowscripter-io-cli/lib`); otherwise it goes to

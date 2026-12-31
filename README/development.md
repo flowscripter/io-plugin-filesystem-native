@@ -69,14 +69,21 @@ throws an error naming both on a mismatch. The release build is not checked.
 The release workflow bumps `Cargo.toml` and `package.json` together, so keep
 the two versions equal.
 
-The installed and downloaded copies are verified against the sha256 digest in
-the `<asset>.shasum` the release publishes next to each library. A download is
-checked before it is installed, and the digest is stored beside it. An
-installed copy is hashed once, then trusted while its size, mtime and inode
-match the `<lib>.verified` stamp written after that check; when they differ it
-is hashed again, and a copy that no longer matches is downloaded again once. A
-copy that still fails is never loaded. The local release build is not
-verified.
+`loaderOptions` passes `verifyProvenance` with this repository and the org's
+shared `flowscripter/.github/.github/workflows/release-bun-rust-library.yml`,
+which signs the release. A download fetches the `<asset>.sigstore.json` bundle
+the release publishes next to each library and checks it against Sigstore's
+public-good trusted root bundled in the loader: the signature, certificate
+chain and transparency log entry, the GitHub Actions issuer, the source
+repository and the signer workflow. The library is installed only if its
+sha256 digest is one the bundle attests, and that digest is stored beside it.
+A missing or invalid bundle fails the download. An installed copy is checked
+offline against the stored digest: it is hashed once, then trusted while its
+size, mtime and inode match the `<lib>.verified` stamp written after that
+check; when they differ it is hashed again, and a copy that no longer matches
+is downloaded again once. A copy that still fails is never loaded. The local
+release build is not verified. See the loader's Provenance Verification
+section for what is not checked.
 
 If none works it throws a [`LibraryNotFoundError`](https://flowscripter.github.io/bun-ffi-loader/classes/LibraryNotFoundError.html) listing the candidates it
 tried.

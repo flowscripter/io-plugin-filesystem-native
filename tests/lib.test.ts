@@ -53,7 +53,12 @@ describe("lib", () => {
   });
 
   test("verifies the installed and downloaded library", () => {
-    expect(loaderOptions.verifySha256).toBe(true);
+    expect(loaderOptions.verifyProvenance).toEqual({
+      repository: "flowscripter/io-plugin-filesystem-native",
+      workflow:
+        "flowscripter/.github/.github/workflows/release-bun-rust-library.yml",
+    });
+    expect(loaderOptions.verifySha256).toBeUndefined();
   });
 
   test("expects the package version", () => {
