@@ -11,7 +11,7 @@
       "devDependencies": {
         "@flowscripter/dynamic-plugin-framework": "^2.8.0",
         "@flowscripter/io-plugin-filesystem": "2.2.3",
-        "@flowscripter/pluggable-io-framework": "^2.3.1",
+        "@flowscripter/pluggable-io-framework": "^2.3.2",
         "@flowscripter/pluggable-io-framework-api": "^3.3.0",
         "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
@@ -30,7 +30,7 @@
 
     "@flowscripter/io-plugin-filesystem": ["@flowscripter/io-plugin-filesystem@2.2.3", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@flowscripter/dynamic-plugin-framework": "*", "@flowscripter/pluggable-io-framework-api": "^3.1.0", "typescript": "^7.1.2" } }, "sha512-a9PaLDtz6bCF9jHfJkte4ESLhtks/JYNmDL0akYdX/fm/ZSvv98MySvHGHj6pGPz5yOpdIWDALSPyFubn6OOrA=="],
 
-    "@flowscripter/pluggable-io-framework": ["@flowscripter/pluggable-io-framework@2.3.1", "", { "dependencies": { "@flowscripter/dynamic-plugin-framework": "^2.7.0", "@flowscripter/pluggable-io-framework-api": "^3.3.0" }, "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-zwFp5PLkHMSdrbkDc/57WM73vWpNdMnKJnx3lKfRFEz+j10Mv7N3+rVPBklKzSGwlbA3YxiDR+GEMpa5mMa69w=="],
+    "@flowscripter/pluggable-io-framework": ["@flowscripter/pluggable-io-framework@2.3.2", "", { "dependencies": { "@flowscripter/dynamic-plugin-framework": "^2.8.0", "@flowscripter/pluggable-io-framework-api": "^3.3.0" }, "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-ipj0TPkEDFtnhNtXdm1NfDF76forHNvjhTgJrewK7+pTms+tPDvKlBxbQUOAYCYNPGpWN3GUWTsfg5BetWccZA=="],
 
     "@flowscripter/pluggable-io-framework-api": ["@flowscripter/pluggable-io-framework-api@3.3.0", "", { "dependencies": { "zod": "^4.6.7", "zod-to-json-schema": "^3.25.2" }, "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-QaGjnHyDn2Y+mwYq0MsGKHXKaekHVLLj8nOtosN6BPmv04V1Gpvsahclr8QcZqxs+JIUGpNugpycK/7/huMNiw=="],
 
